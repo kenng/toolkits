@@ -35,6 +35,8 @@ const state = {
   tick: null,
   days: 0,
   inkCustom: false,
+  title: "",
+  duration: null,
 };
 
 function applyFlipStyle() {
@@ -253,9 +255,35 @@ function setStatus(message) {
   els.status.textContent = message;
 }
 
+function pad2(value) {
+  return String(value).padStart(2, "0");
+}
+
+function remainingDurationLabel(duration) {
+  if (!duration) return "";
+  if (duration.days >= 1) return String(duration.days);
+  return `${pad2(duration.hours)}H${pad2(duration.minutes)}M`;
+}
+
+function syncDocumentTitle() {
+  if (!queryIsGiven()) {
+    document.title = state.title || "Countdown";
+    return;
+  }
+
+  const remaining = remainingDurationLabel(state.duration);
+  if (!remaining) {
+    document.title = state.title || "Countdown";
+    return;
+  }
+
+  document.title = state.title ? `${remaining}: ${state.title}` : remaining;
+}
+
 function renderUnits(duration) {
   const next = [duration.days, duration.hours, duration.minutes, duration.seconds];
   state.days = duration.days;
+  state.duration = duration;
 
   if (state.tick) {
     state.tick.value = next;
@@ -270,6 +298,7 @@ function renderUnits(duration) {
     : duration.toLocaleString(undefined, {
       style: "long",
     });
+  syncDocumentTitle();
   syncTickLayout(duration.days);
 }
 
@@ -396,16 +425,17 @@ function applyCounterColors(primaryRaw, inkRaw) {
 
 function applyTitle(raw) {
   const title = String(raw || "").trim();
+  state.title = title;
   if (!title) {
     els.heading.textContent = "Countdown";
     els.heading.classList.add("visually-hidden");
-    document.title = "Countdown";
+    syncDocumentTitle();
     return;
   }
 
   els.heading.textContent = title;
   els.heading.classList.remove("visually-hidden");
-  document.title = title;
+  syncDocumentTitle();
 }
 
 function applyQuery() {

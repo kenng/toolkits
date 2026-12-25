@@ -41,17 +41,48 @@
         document.documentElement.style.setProperty("--counter-ink", "#" + textHex.slice(0, 6).toLowerCase());
       }
 
-      if (params.get("time") === "0") return;
-
       var dateRaw = params.get("date") || params.get("day") || params.get("until") || params.get("from") || "";
+      var timeRaw = params.get("time") || "";
+      var titleRaw = (params.get("title") || params.get("name") || "").trim();
       var dayDigits = 2;
+      var targetMs = 0;
       if (/^\d{4}-\d{2}-\d{2}/.test(dateRaw)) {
-        var targetMs = Date.parse(dateRaw.slice(0, 10) + "T00:00:00");
+        var day = dateRaw.slice(0, 10);
+        var clock = timeRaw === "0" || !timeRaw ? "00:00:00" : timeRaw;
+        if (/^\d{1,2}:\d{2}(?::\d{2})?$/.test(clock) || clock === "00:00:00") {
+          if (/^\d{1,2}:\d{2}$/.test(clock)) clock += ":00";
+          targetMs = Date.parse(day + "T" + clock);
+        } else {
+          targetMs = Date.parse(day + "T00:00:00");
+        }
         if (targetMs) {
           var days = Math.max(0, Math.ceil((targetMs - Date.now()) / 86400000));
           dayDigits = Math.max(2, String(days).length);
         }
+      } else if (!dateRaw && /^\d{1,2}:\d{2}(?::\d{2})?$/.test(timeRaw)) {
+        var now = new Date();
+        var parts = timeRaw.split(":");
+        targetMs = new Date(now.getFullYear(), now.getMonth(), now.getDate(), Number(parts[0]), Number(parts[1]), Number(parts[2] || 0)).getTime();
+        if (targetMs <= Date.now()) targetMs += 86400000;
+      } else if (/^\d{1,2}:\d{2}(?::\d{2})?$/.test(dateRaw) && !timeRaw) {
+        var nowTime = new Date();
+        var timeParts = dateRaw.split(":");
+        targetMs = new Date(nowTime.getFullYear(), nowTime.getMonth(), nowTime.getDate(), Number(timeParts[0]), Number(timeParts[1]), Numr(timeParts[2] || 0)).getTime();
+        if (targetMs <= Date.now()) ta+= 86400000;
       }
+
+      if ((location.search && location.search !== "?") && targetMs) {
+        var remainMs = Math.max(0, targetMs - Date.now());
+        var remainDays = Math.floor(remainMs / 86400000);
+        var remainHours = Math.floor((remainMs % 86400000) / 3600000);
+        var remainMinutes = Math.floor((remainMs % 3600000) / 60000);
+        var remaining = remainDays >= 1
+          ? String(remainDays)
+          : String(remainHours).padStart(2, "0") + "H" + String(remainMinutes).padStart(2, "0") + "M";
+        document.title = titleRaw ? remaining + ": " + titleRaw : remaining;
+      }
+
+      if (params.get("time") === "0") return;
 
       var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
       var width = document.documentElement.clientWidth;
