@@ -40,16 +40,25 @@ body {
 }
 
 .widget {
-  container: widget / inline-size;
-  inline-size: min(100%, 46rem);
-  padding: clamp(0.6rem, 2.4cqi, 1.1rem);
+  container: widget / size;
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 100dvb;
+  padding: clamp(0.75rem, 3vmin, 2rem);
 }
 
 .tick {
   margin-inline: auto;
   max-inline-size: 100%;
-  font-size: clamp(1.55rem, 8.4cqi, 3.5rem);
+  font-size: clamp(1.75rem, min(7.6vw, 24dvb), 8rem);
   font-family: inherit;
+}
+
+@supports (font-size: 1cqi) {
+  .tick {
+    font-size: clamp(1.75rem, min(7.6cqi, 24cqb), 8rem);
+  }
 }
 
 .tick-group {
@@ -96,7 +105,13 @@ body {
 }
 
 body.days-only .tick {
-  font-size: clamp(2.4rem, 18cqi, 5.2rem);
+  font-size: clamp(2.5rem, min(22vw, 36dvb), 12rem);
+}
+
+@supports (font-size: 1cqi) {
+  body.days-only .tick {
+    font-size: clamp(2.5rem, min(22cqi, 36cqb), 12rem);
+  }
 }
 
 body.days-only .tick-group:nth-child(n + 2) {

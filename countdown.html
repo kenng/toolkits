@@ -14,21 +14,10 @@
 <body>
   <main class="widget">
     <h1 class="visually-hidden">Countdown</h1>
-    <div
-      class="tick"
-      id="timer"
-      data-credits="false"
-      data-value="[0,0,0,0]"
-      role="timer"
-      aria-label="Countdown"
-      aria-describedby="duration-text"
-    >
-      <div
-        data-repeat="true"
-        data-layout="horizontal center"
-        data-transform="preset(d, h, m, s) -> delay"
-        aria-hidden="true"
-      >
+    <div class="tick" id="timer" data-credits="false" data-value="[0,0,0,0]" role="timer" aria-label="Countdown"
+      aria-describedby="duration-text">
+      <div data-repeat="true" data-layout="horizontal center" data-transform="preset(d, h, m, s) -> delay"
+        aria-hidden="true">
         <div class="tick-group">
           <div data-key="value" data-repeat="true" data-transform="pad(00) -> split -> delay">
             <span data-view="flip"></span>
