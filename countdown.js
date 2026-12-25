@@ -44,6 +44,77 @@ function applyFlipStyle() {
   }
 }
 
+function labelLineWidth(label) {
+  if (!label) return 0;
+  const range = document.createRange();
+  range.selectNodeContents(label);
+  return range.getBoundingClientRect().width;
+}
+
+function groupLineWidth(group) {
+  if (getComputedStyle(group).display === "none") return 0;
+
+  let digits = 0;
+  for (const flip of group.querySelectorAll(".tick-flip")) {
+    const style = getComputedStyle(flip);
+    digits +=
+      flip.getBoundingClientRect().width +
+      Number.parseFloat(style.marginLeft) +
+      Number.parseFloat(style.marginRight);
+  }
+
+  const style = getComputedStyle(group);
+  const margins =
+    Number.parseFloat(style.marginLeft) + Number.parseFloat(style.marginRight);
+  return Math.max(digits, labelLineWidth(group.querySelector(".tick-label"))) + margins;
+}
+
+function measureTickLineWidth() {
+  let width = 0;
+  for (const group of els.timer.querySelectorAll(".tick-group")) {
+    width += groupLineWidth(group);
+  }
+  return width;
+}
+
+function availableTickWidth() {
+  const widget = els.timer.closest(".widget") || document.documentElement;
+  const style = getComputedStyle(widget);
+  return (
+    widget.clientWidth -
+    Number.parseFloat(style.paddingLeft) -
+    Number.parseFloat(style.paddingRight)
+  );
+}
+
+function syncTickLayout() {
+  if (!els.timer) return;
+
+  if (document.body.classList.contains("days-only")) {
+    document.body.classList.remove("tick-stacked");
+    return;
+  }
+
+  document.body.classList.remove("tick-stacked");
+  const minWidth = measureTickLineWidth();
+  const available = availableTickWidth();
+  document.body.classList.toggle("tick-stacked", minWidth > available + 0.5);
+}
+
+let tickLayoutBound = false;
+
+function bindTickLayout() {
+  if (tickLayoutBound) return;
+  tickLayoutBound = true;
+
+  const widget = document.querySelector(".widget");
+  if (widget && "ResizeObserver" in window) {
+    new ResizeObserver(() => syncTickLayout()).observe(widget);
+  }
+  window.addEventListener("resize", syncTickLayout);
+  syncTickLayout();
+}
+
 async function ensureTemporal() {
   if (typeof Temporal !== "undefined") return;
   await import("./vendor/temporal-polyfill.js");
@@ -175,6 +246,8 @@ function renderUnits(duration) {
     : duration.toLocaleString(undefined, {
       style: "long",
     });
+  syncTickLayout();
+  window.requestAnimationFrame(syncTickLayout);
 }
 
 function zeroDuration() {
@@ -421,6 +494,7 @@ function showSetup() {
   document.documentElement.classList.remove("query-given");
   document.body.classList.add("setup-open");
   els.setup.hidden = false;
+  syncTickLayout();
 }
 
 function hideSetup() {
@@ -428,6 +502,7 @@ function hideSetup() {
   document.body.classList.remove("setup-open");
   els.setup.hidden = true;
   hideShare();
+  syncTickLayout();
 }
 
 function legacyCopy(text) {
@@ -573,6 +648,7 @@ async function main() {
     state.tick = await whenTickReady();
     applyFlipStyle();
     motionQuery.addEventListener("change", applyFlipStyle);
+    bindTickLayout();
     await ensureTemporal();
     bindCopyButton();
 
@@ -595,6 +671,8 @@ async function main() {
     } catch {
       // Keep the zeroed Flip markup if Temporal is also unavailable.
     }
+
+    bindTickLayout();
 
     if (!queryIsGiven()) {
       showSetup();
