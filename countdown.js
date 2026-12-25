@@ -9,7 +9,9 @@ const els = {
   timer: document.querySelector("#timer"),
   durationText: document.querySelector("#duration-text"),
   status: document.querySelector("#status"),
+  heading: document.querySelector("#widget-title"),
   setup: document.querySelector("#setup"),
+  setupTitle: document.querySelector("#setup-title-input"),
   setupDate: document.querySelector("#setup-date"),
   setupTime: document.querySelector("#setup-time"),
   setupDays: document.querySelector("#setup-days"),
@@ -218,11 +220,27 @@ function startCountdown(rawDate, rawTime, rawTimeZone) {
   tick();
 }
 
+function applyTitle(raw) {
+  const title = String(raw || "").trim();
+  if (!title) {
+    els.heading.textContent = "Countdown";
+    els.heading.classList.add("visually-hidden");
+    document.title = "Countdown";
+    return;
+  }
+
+  els.heading.textContent = title;
+  els.heading.classList.remove("visually-hidden");
+  document.title = title;
+}
+
 function applyQuery() {
   const params = new URLSearchParams(window.location.search);
   const rawDate = queryValue(params, ["date", "day", "until", "from"]);
   const rawTime = queryValue(params, ["time"]);
   const timeZone = queryValue(params, ["tz", "timezone"]);
+
+  applyTitle(queryValue(params, ["title", "name"]));
 
   if (!rawDate && !rawTime) {
     throw new RangeError(MISSING_QUERY);
@@ -231,11 +249,12 @@ function applyQuery() {
   startCountdown(rawDate, rawTime, timeZone);
 }
 
-function shareUrl(date, time) {
+function shareUrl(date, time, title) {
   const url = new URL(window.location.href);
   url.search = "";
   url.hash = "";
   const parts = [];
+  if (title) parts.push(`title=${encodeURIComponent(title)}`);
   if (date) parts.push(`date=${encodeURIComponent(date)}`);
   if (time) parts.push(`time=${encodeURIComponent(time).replaceAll("%3A", ":")}`);
   return `${url.origin}${url.pathname}${parts.length ? `?${parts.join("&")}` : ""}${url.hash}`;
@@ -263,34 +282,39 @@ function resetIdleCountdown() {
 }
 
 function setupValues() {
+  const title = els.setupTitle.value.trim();
   const date = els.setupDate.value.trim();
   const daysOnly = els.setupDays.checked;
   const time = daysOnly ? "0" : els.setupTime.value.trim();
-  return { date, time, daysOnly };
+  return { title, date, time, daysOnly };
 }
 
 function syncSetup() {
-  const { date, time, daysOnly } = setupValues();
+  const { title, date, time, daysOnly } = setupValues();
   els.setupTime.disabled = daysOnly;
   if (daysOnly) els.setupTime.value = "";
+  applyTitle(title);
 
   if (daysOnly && !date) {
     resetIdleCountdown();
+    applyTitle(title);
     setStatus("Choose a date to show days only.");
     return;
   }
 
   if (!date && !time) {
     resetIdleCountdown();
+    applyTitle(title);
     setStatus("");
     return;
   }
 
   try {
     startCountdown(date, time, "");
-    showShare(shareUrl(date, time));
+    showShare(shareUrl(date, time, title));
   } catch (error) {
     resetIdleCountdown();
+    applyTitle(title);
     setStatus(error instanceof Error ? error.message : MISSING_QUERY);
   }
 }

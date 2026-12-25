@@ -20,7 +20,7 @@
 
 <body>
   <main class="widget">
-    <h1 class="visually-hidden">Countdown</h1>
+    <h1 class="widget-title visually-hidden" id="widget-title">Countdown</h1>
     <div class="tick" id="timer" data-credits="false" data-value="[0,0,0,0]" role="timer" aria-label="Countdown"
       aria-describedby="duration-text">
       <div data-repeat="true" data-layout="horizontal center" data-transform="preset(d, h, m, s) -> delay"
@@ -36,6 +36,10 @@
     <p class="visually-hidden" id="duration-text"></p>
     <form class="setup" id="setup" aria-labelledby="setup-title">
       <h2 class="setup-title" id="setup-title">Set countdown</h2>
+      <div class="field">
+        <label for="setup-title-input">Title <span class="optional">optional</span></label>
+        <input id="setup-title-input" name="title" type="text" maxlength="80" autocomplete="off" enterkeyhint="done" />
+      </div>
       <div class="setup-fields">
         <div class="field">
           <label for="setup-date">Date</label>

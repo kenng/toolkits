@@ -51,6 +51,18 @@ body {
   padding: clamp(0.75rem, 3vmin, 2rem);
 }
 
+.widget-title {
+  margin: 0;
+  max-inline-size: min(100%, 28rem);
+  color: var(--ink);
+  font-size: clamp(1.15rem, 3.4vw, 1.85rem);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+}
+
 .tick {
   margin-inline: auto;
   max-inline-size: 100%;
@@ -153,7 +165,8 @@ html.query-given .setup,
 }
 
 .setup input[type="date"],
-.setup input[type="time"] {
+.setup input[type="time"],
+.setup input[type="text"] {
   inline-size: 100%;
   min-block-size: 2.75rem;
   padding: 0.55rem 0.7rem;
@@ -258,6 +271,10 @@ html.query-given .setup,
   opacity: 1;
 }
 
+body:not(.setup-open) .widget-title {
+  color: var(--muted);
+}
+
 body.setup-open {
   background: light-dark(oklch(97% 0.012 90), oklch(16% 0.02 255));
 }
@@ -314,6 +331,7 @@ body.days-only .tick-group:nth-child(n + 2) {
     color: CanvasText;
   }
 
+  .widget-title,
   .tick-label,
   .status,
   .credit,
@@ -326,6 +344,7 @@ body.days-only .tick-group:nth-child(n + 2) {
 
   .setup input[type="date"],
   .setup input[type="time"],
+  .setup input[type="text"],
   .share-url,
   .copy-button {
     border-color: CanvasText;
