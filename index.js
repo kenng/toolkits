@@ -1,5 +1,5 @@
 const EXAMPLES = {
-  "countdown.html": "./countdown.html?date=2027-01-01",
+  "countdown.html": "./countdown.html",
 };
 
 const list = document.querySelector("#pages");
