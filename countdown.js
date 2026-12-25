@@ -1,11 +1,15 @@
+import Tick from "./vendor/flip.js";
+
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 const DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/;
 const TIME_ONLY = /^\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/;
 const HAS_OFFSET = /(?:Z|[+-]\d{2}:?\d{2})$/i;
 const MISSING_QUERY =
   "Add ?date=YYYY-MM-DD, ?day=YYYY-MM-DD, or ?time=HH:MM to start the countdown.";
+const ZERO = "00";
 
 const els = {
+  timer: document.querySelector("#timer"),
   days: document.querySelector("#days"),
   hours: document.querySelector("#hours"),
   minutes: document.querySelector("#minutes"),
@@ -16,94 +20,41 @@ const els = {
 
 const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-class FlipUnit {
-  constructor(unit) {
-    this.card = unit.querySelector(".card");
-    this.face = unit.querySelector(".face span");
-    this.currents = unit.querySelectorAll(".curr");
-    this.nexts = unit.querySelectorAll(".next");
-    this.output = unit.querySelector(".value");
-    this.value = this.output.textContent;
-    this.pending = this.value;
-    this.foldBottom = this.card.querySelector(".fold.bottom");
-    this.foldBottom.addEventListener("animationend", (event) => {
-      if (event.target !== this.foldBottom) return;
-      this.finishFlip();
-    });
-  }
-
-  watchSettle() {
-    window.cancelAnimationFrame(this.settleFrame);
-    const tick = () => {
-      if (!this.card.classList.contains("flipping") || this.card.classList.contains("settling")) {
-        return;
-      }
-      const animation = this.foldBottom.getAnimations()[0];
-      if (animation && Number(animation.currentTime) >= 628) {
-        this.paint(this.value, this.value);
-        this.card.classList.add("settling");
-        return;
-      }
-      this.settleFrame = window.requestAnimationFrame(tick);
-    };
-    this.settleFrame = window.requestAnimationFrame(tick);
-  }
-
-  paint(current, next) {
-    this.face.textContent = current;
-    for (const node of this.currents) node.textContent = current;
-    for (const node of this.nexts) node.textContent = next;
-  }
-
-  finishFlip() {
-    window.cancelAnimationFrame(this.settleFrame);
-    this.paint(this.value, this.value);
-    this.card.classList.remove("flipping", "settling");
-    if (this.pending !== this.value) this.set(this.pending);
-  }
-
-  set(next, { animate = true } = {}) {
-    this.output.textContent = next;
-    this.pending = next;
-
-    if (next === this.value) {
-      this.paint(next, next);
-      return;
-    }
-
-    if (!animate || motionQuery.matches) {
-      this.value = next;
-      window.cancelAnimationFrame(this.settleFrame);
-      this.card.classList.remove("flipping", "settling");
-      this.paint(next, next);
-      return;
-    }
-
-    if (this.card.classList.contains("flipping")) {
-      this.finishFlip();
-    }
-
-    this.paint(this.value, next);
-    this.card.classList.remove("flipping", "settling");
-    void this.card.offsetWidth;
-    this.card.classList.add("flipping");
-    this.value = next;
-    this.watchSettle();
+function applyFlipStyle() {
+  const duration = motionQuery.matches ? 1 : 450;
+  const style = `rounded:0.28em;flip-duration:${duration}ms`;
+  for (const view of document.querySelectorAll('.digits [data-view="flip"]')) {
+    view.dataset.style = style;
   }
 }
 
-const flips = {
-  days: new FlipUnit(document.querySelector('[data-unit="days"]')),
-  hours: new FlipUnit(document.querySelector('[data-unit="hours"]')),
-  minutes: new FlipUnit(document.querySelector('[data-unit="minutes"]')),
-  seconds: new FlipUnit(document.querySelector('[data-unit="seconds"]')),
+applyFlipStyle();
+
+const counters = {
+  days: Tick.DOM.create(document.querySelector('[data-unit="days"] .tick'), {
+    credits: false,
+    value: ZERO,
+  }),
+  hours: Tick.DOM.create(document.querySelector('[data-unit="hours"] .tick'), {
+    credits: false,
+    value: ZERO,
+  }),
+  minutes: Tick.DOM.create(document.querySelector('[data-unit="minutes"] .tick'), {
+    credits: false,
+    value: ZERO,
+  }),
+  seconds: Tick.DOM.create(document.querySelector('[data-unit="seconds"] .tick'), {
+    credits: false,
+    value: ZERO,
+  }),
 };
+
+motionQuery.addEventListener("change", applyFlipStyle);
 
 const state = {
   target: null,
   timeZone: "",
   timerId: 0,
-  started: false,
 };
 
 async function ensureTemporal() {
@@ -221,11 +172,26 @@ function setStatus(message) {
   els.status.textContent = message;
 }
 
-function renderUnits(duration, { animate = true } = {}) {
-  flips.days.set(pad(duration.days), { animate });
-  flips.hours.set(pad(duration.hours), { animate });
-  flips.minutes.set(pad(duration.minutes), { animate });
-  flips.seconds.set(pad(duration.seconds), { animate });
+function renderUnits(duration) {
+  const next = {
+    days: pad(duration.days),
+    hours: pad(duration.hours),
+    minutes: pad(duration.minutes),
+    seconds: pad(duration.seconds),
+  };
+
+  els.days.textContent = next.days;
+  els.hours.textContent = next.hours;
+  els.minutes.textContent = next.minutes;
+  els.seconds.textContent = next.seconds;
+  counters.days.value = next.days;
+  counters.hours.value = next.hours;
+  counters.minutes.value = next.minutes;
+  counters.seconds.value = next.seconds;
+  els.timer.setAttribute(
+    "aria-label",
+    `${next.days} days, ${next.hours} hours, ${next.minutes} minutes, ${next.seconds} seconds`,
+  );
   els.durationText.textContent = document.body.classList.contains("days-only")
     ? `${duration.days} ${duration.days === 1 ? "day" : "days"}`
     : duration.toLocaleString(undefined, {
@@ -251,8 +217,7 @@ function tick() {
       ? now.until(state.target, { largestUnit: "day", smallestUnit: "second" })
       : zeroDuration();
 
-  renderUnits(remaining, { animate: state.started });
-  state.started = true;
+  renderUnits(remaining);
 
   if (remaining.sign === 0) {
     els.durationText.textContent = "Countdown complete";
@@ -290,7 +255,7 @@ async function main() {
     await ensureTemporal();
     applyQuery();
   } catch (error) {
-    renderUnits(zeroDuration(), { animate: false });
+    renderUnits(zeroDuration());
     setStatus(
       error instanceof Error
         ? error.message

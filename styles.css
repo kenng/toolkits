@@ -13,6 +13,12 @@
   --glow-dark: oklch(78% 0.1 75 / 0.16);
   --colon-light: oklch(58% 0.05 70);
   --colon-dark: oklch(78% 0.06 75);
+  --flip-ink-light: oklch(22% 0.03 255);
+  --flip-ink-dark: oklch(96% 0.012 90);
+  --flip-panel-light: oklch(99% 0.008 90);
+  --flip-panel-dark: oklch(28% 0.02 255);
+  --flip-back-light: oklch(96% 0.012 90);
+  --flip-back-dark: oklch(24% 0.02 255);
 
   --ink: light-dark(var(--ink-light), var(--ink-dark));
   --muted: light-dark(var(--muted-light), var(--muted-dark));
@@ -21,6 +27,9 @@
   --line: light-dark(var(--line-light), var(--line-dark));
   --glow: light-dark(var(--glow-light), var(--glow-dark));
   --colon: light-dark(var(--colon-light), var(--colon-dark));
+  --flip-ink: light-dark(var(--flip-ink-light), var(--flip-ink-dark));
+  --flip-panel: light-dark(var(--flip-panel-light), var(--flip-panel-dark));
+  --flip-back: light-dark(var(--flip-back-light), var(--flip-back-dark));
 
   color-scheme: light dark;
 }
@@ -83,101 +92,46 @@ body {
     0 0.7rem 1.6rem oklch(20% 0.03 255 / 0.1);
 }
 
-.flip {
-  inline-size: 100%;
-}
-
-.card {
-  position: relative;
+.digits {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
   inline-size: 100%;
   min-block-size: 3.2rem;
-  block-size: 1.5em;
   font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Times New Roman", serif;
   font-size: clamp(1.7rem, 9.5cqi, 3.6rem);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   letter-spacing: -0.04em;
-  color: var(--ink);
-  border-radius: 0.45rem;
-  background: var(--tile);
-  perspective: 16rem;
-  transform-style: preserve-3d;
-  overflow: visible;
-}
-
-.face {
-  position: relative;
-  z-index: 4;
-  display: grid;
-  place-items: center;
-  block-size: 100%;
   line-height: 1;
-  background: var(--tile);
+  color: var(--flip-ink);
 }
 
-.card.flipping:not(.settling) .face {
-  visibility: hidden;
+.tick-flip {
+  margin: 0 0.04em;
+  min-inline-size: 0.78em;
+  letter-spacing: 0;
+  text-indent: 0;
+  border-radius: 0.28em;
+  background: var(--flip-back);
+  box-shadow: 0 0.08em 0.18em oklch(20% 0.03 255 / 0.16);
 }
 
-.card:not(.flipping) .half {
-  visibility: hidden;
+.tick-flip-card:first-child {
+  z-index: 2;
 }
 
-.half {
-  position: absolute;
-  inset-inline: 0;
-  block-size: 50%;
-  overflow: hidden;
-  backface-visibility: hidden;
-  rotate: x 0deg;
+.tick-flip-panel {
+  color: var(--flip-ink);
+  background-color: var(--flip-panel);
 }
 
-.half span {
-  display: grid;
-  place-items: center;
-  inline-size: 100%;
-  block-size: 200%;
-  line-height: 1;
-}
-
-.top {
-  inset-block-start: 0;
-  background: var(--tile);
-}
-
-.bottom {
-  inset-block-end: 0;
-  background: var(--tile);
-}
-
-.bottom span {
-  translate: 0 -50%;
-}
-
-.fold {
-  z-index: 3;
-  visibility: hidden;
-}
-
-.card.flipping .fold {
-  visibility: visible;
-}
-
-.fold.top {
-  transform-origin: bottom center;
-}
-
-.fold.bottom {
-  transform-origin: top center;
-  rotate: x 90deg;
-}
-
-.card.flipping .fold.top {
-  box-shadow: 0 0.45rem 0.7rem oklch(20% 0.03 255 / 0.22);
-}
-
-.card.flipping .fold.bottom {
-  box-shadow: 0 -0.35rem 0.6rem oklch(20% 0.03 255 / 0.16);
+.tick-flip-front,
+.tick-flip-back,
+.tick-flip-panel-front,
+.tick-flip-panel-back {
+  color: var(--flip-ink);
+  background-color: var(--flip-panel);
 }
 
 .label {
@@ -196,11 +150,21 @@ body {
   color: var(--colon);
 }
 
-.status {
+.status,
+.credit {
   margin: 0.75rem 0 0;
   text-align: center;
   font-size: 0.9rem;
   color: var(--muted);
+}
+
+.credit {
+  margin-block-start: 0.9rem;
+  font-size: 0.72rem;
+}
+
+.credit a {
+  color: inherit;
 }
 
 .visually-hidden:where(:not(:focus-within, :active)) {
@@ -215,48 +179,20 @@ body {
   white-space: nowrap !important;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .card.flipping .fold.top {
-    animation: fold-down 320ms ease-in forwards;
-  }
-
-  .card.flipping .fold.bottom {
-    animation: fold-up 320ms 320ms ease-out forwards;
-  }
-}
-
-@keyframes fold-down {
-  from {
-    rotate: x 0deg;
-  }
-  to {
-    rotate: x -90deg;
-  }
-}
-
-@keyframes fold-up {
-  from {
-    rotate: x 90deg;
-  }
-  to {
-    rotate: x 0deg;
-  }
-}
-
 @media (forced-colors: active) {
   .shell,
-  .card,
-  .top,
-  .bottom {
+  .tick-flip,
+  .tick-flip-panel {
     border-color: CanvasText;
     background: Canvas;
     box-shadow: none;
+    color: CanvasText;
   }
 
-  .card,
   .label,
   .colon,
-  .status {
+  .status,
+  .credit {
     color: CanvasText;
   }
 }
@@ -271,7 +207,7 @@ body.days-only .unit:not([data-unit="days"]) {
   display: none;
 }
 
-body.days-only .card {
+body.days-only .digits {
   font-size: clamp(2.4rem, 18cqi, 4.8rem);
   min-block-size: 4.4rem;
 }
@@ -281,5 +217,9 @@ body.days-only .card {
     box-shadow:
       0 0.08rem 0 oklch(100% 0 0 / 0.06) inset,
       0 0.8rem 1.8rem oklch(0% 0 0 / 0.28);
+  }
+
+  .tick-flip {
+    box-shadow: 0 0.1em 0.22em oklch(0% 0 0 / 0.35);
   }
 }

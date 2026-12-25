@@ -5,82 +5,34 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light dark" />
-  <title>Countdown</title>
-  <link rel="stylesheet" href="./styles.css" />
+  <title>GitHub Toolkits</title>
+  <link rel="stylesheet" href="./index.css" />
 </head>
 
 <body>
-  <main class="widget">
-    <h1 class="visually-hidden">Countdown</h1>
-    <div class="timer" id="timer" role="timer" aria-label="Countdown" aria-describedby="duration-text">
-      <div class="unit" data-unit="days">
-        <div class="shell">
-          <div class="flip" aria-hidden="true">
-            <div class="card">
-              <div class="face"><span>00</span></div>
-              <div class="half top static"><span class="next">00</span></div>
-              <div class="half bottom static"><span class="curr">00</span></div>
-              <div class="half top fold"><span class="curr">00</span></div>
-              <div class="half bottom fold"><span class="next">00</span></div>
-            </div>
-          </div>
-          <span class="label">Days</span>
-        </div>
-        <span class="value visually-hidden" id="days">00</span>
-      </div>
-      <span class="colon" aria-hidden="true">:</span>
-      <div class="unit" data-unit="hours">
-        <div class="shell">
-          <div class="flip" aria-hidden="true">
-            <div class="card">
-              <div class="face"><span>00</span></div>
-              <div class="half top static"><span class="next">00</span></div>
-              <div class="half bottom static"><span class="curr">00</span></div>
-              <div class="half top fold"><span class="curr">00</span></div>
-              <div class="half bottom fold"><span class="next">00</span></div>
-            </div>
-          </div>
-          <span class="label">Hours</span>
-        </div>
-        <span class="value visually-hidden" id="hours">00</span>
-      </div>
-      <span class="colon" aria-hidden="true">:</span>
-      <div class="unit" data-unit="minutes">
-        <div class="shell">
-          <div class="flip" aria-hidden="true">
-            <div class="card">
-              <div class="face"><span>00</span></div>
-              <div class="half top static"><span class="next">00</span></div>
-              <div class="half bottom static"><span class="curr">00</span></div>
-              <div class="half top fold"><span class="curr">00</span></div>
-              <div class="half bottom fold"><span class="next">00</span></div>
-            </div>
-          </div>
-          <span class="label">Minutes</span>
-        </div>
-        <span class="value visually-hidden" id="minutes">00</span>
-      </div>
-      <span class="colon" aria-hidden="true">:</span>
-      <div class="unit" data-unit="seconds">
-        <div class="shell">
-          <div class="flip" aria-hidden="true">
-            <div class="card">
-              <div class="face"><span>00</span></div>
-              <div class="half top static"><span class="next">00</span></div>
-              <div class="half bottom static"><span class="curr">00</span></div>
-              <div class="half top fold"><span class="curr">00</span></div>
-              <div class="half bottom fold"><span class="next">00</span></div>
-            </div>
-          </div>
-          <span class="label">Seconds</span>
-        </div>
-        <span class="value visually-hidden" id="seconds">00</span>
-      </div>
-    </div>
-    <p class="visually-hidden" id="duration-text"></p>
+  <main class="catalog">
+    <header class="hero">
+      <p class="eyebrow">Available pages</p>
+      <h1>GitHub Toolkits</h1>
+      <p class="lede">Open any HTML page in this project.</p>
+    </header>
+    <ul class="pages" id="pages">
+      <li>
+        <a class="page" href="./countdown.html?date=2027-01-01">
+          <span class="file">countdown.html</span>
+          <span class="title">Countdown</span>
+        </a>
+      </li>
+      <li>
+        <a class="page" href="./weeks_of_life.html">
+          <span class="file">weeks_of_life.html</span>
+          <span class="title">My Life in Weeks</span>
+        </a>
+      </li>
+    </ul>
     <p class="status" id="status" role="status" hidden></p>
   </main>
-  <script type="module" src="./countdown.js"></script>
+  <script type="module" src="./index.js"></script>
 </body>
 
 </html>
