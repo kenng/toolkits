@@ -1,35 +1,10 @@
 :root {
-  --ink-light: oklch(20% 0.03 255);
-  --ink-dark: oklch(96% 0.012 90);
-  --muted-light: oklch(46% 0.025 255);
-  --muted-dark: oklch(74% 0.02 90);
-  --tile-light: oklch(98.5% 0.01 90);
-  --tile-dark: oklch(23% 0.02 255);
-  --tile-shade-light: oklch(95% 0.012 90);
-  --tile-shade-dark: oklch(19% 0.02 255);
-  --line-light: oklch(86% 0.015 90);
-  --line-dark: oklch(36% 0.02 255);
-  --glow-light: oklch(78% 0.1 75 / 0.22);
-  --glow-dark: oklch(78% 0.1 75 / 0.16);
-  --colon-light: oklch(58% 0.05 70);
-  --colon-dark: oklch(78% 0.06 75);
-  --flip-ink-light: oklch(22% 0.03 255);
-  --flip-ink-dark: oklch(96% 0.012 90);
-  --flip-panel-light: oklch(99% 0.008 90);
-  --flip-panel-dark: oklch(28% 0.02 255);
-  --flip-back-light: oklch(96% 0.012 90);
-  --flip-back-dark: oklch(24% 0.02 255);
-
+  --ink-light: oklch(22% 0.02 255);
+  --ink-dark: oklch(94% 0.01 90);
+  --muted-light: oklch(46% 0.02 255);
+  --muted-dark: oklch(74% 0.015 90);
   --ink: light-dark(var(--ink-light), var(--ink-dark));
   --muted: light-dark(var(--muted-light), var(--muted-dark));
-  --tile: light-dark(var(--tile-light), var(--tile-dark));
-  --tile-shade: light-dark(var(--tile-shade-light), var(--tile-shade-dark));
-  --line: light-dark(var(--line-light), var(--line-dark));
-  --glow: light-dark(var(--glow-light), var(--glow-dark));
-  --colon: light-dark(var(--colon-light), var(--colon-dark));
-  --flip-ink: light-dark(var(--flip-ink-light), var(--flip-ink-dark));
-  --flip-panel: light-dark(var(--flip-panel-light), var(--flip-panel-dark));
-  --flip-back: light-dark(var(--flip-back-light), var(--flip-back-dark));
 
   color-scheme: light dark;
 }
@@ -53,10 +28,14 @@ body {
   place-items: center;
   min-block-size: 100dvb;
   font-family:
-    "Avenir Next",
+    -apple-system,
+    BlinkMacSystemFont,
     "Segoe UI",
-    ui-sans-serif,
-    system-ui,
+    Roboto,
+    Oxygen-Sans,
+    Ubuntu,
+    Cantarell,
+    "Helvetica Neue",
     sans-serif;
 }
 
@@ -66,88 +45,25 @@ body {
   padding: clamp(0.6rem, 2.4cqi, 1.1rem);
 }
 
-.timer {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
-  align-items: start;
-  gap: clamp(0.2rem, 1.2cqi, 0.55rem);
+.tick {
+  margin-inline: auto;
+  max-inline-size: 100%;
+  font-size: clamp(1.55rem, 8.4cqi, 3.5rem);
+  font-family: inherit;
 }
 
-.unit {
-  min-inline-size: 0;
+.tick-group {
+  margin: 0 0.28em;
+  text-align: center;
 }
 
-.shell {
-  display: grid;
-  justify-items: center;
-  gap: 0.4rem;
-  padding: 0.45rem 0.4rem 0.55rem;
-  border: 1px solid var(--line);
-  border-radius: clamp(0.85rem, 3cqi, 1.2rem);
-  background:
-    radial-gradient(120% 90% at 50% 0%, var(--glow), transparent 62%),
-    var(--tile);
-  box-shadow:
-    0 0.08rem 0 oklch(100% 0 0 / 0.4) inset,
-    0 0.7rem 1.6rem oklch(20% 0.03 255 / 0.1);
-}
-
-.digits {
-  display: flex;
-  justify-content: center;
-  align-items: stretch;
-  inline-size: 100%;
-  min-block-size: 3.2rem;
-  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Times New Roman", serif;
-  font-size: clamp(1.7rem, 9.5cqi, 3.6rem);
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  letter-spacing: -0.04em;
-  line-height: 1;
-  color: var(--flip-ink);
-}
-
-.tick-flip {
-  margin: 0 0.04em;
-  min-inline-size: 0.78em;
-  letter-spacing: 0;
-  text-indent: 0;
-  border-radius: 0.28em;
-  background: var(--flip-back);
-  box-shadow: 0 0.08em 0.18em oklch(20% 0.03 255 / 0.16);
-}
-
-.tick-flip-card:first-child {
-  z-index: 2;
-}
-
-.tick-flip-panel {
-  color: var(--flip-ink);
-  background-color: var(--flip-panel);
-}
-
-.tick-flip-front,
-.tick-flip-back,
-.tick-flip-panel-front,
-.tick-flip-panel-back {
-  color: var(--flip-ink);
-  background-color: var(--flip-panel);
-}
-
-.label {
-  font-size: clamp(0.62rem, 2.1cqi, 0.78rem);
+.tick-label {
+  margin-block-start: 0.45em;
+  font-size: 0.28em;
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--muted);
-}
-
-.colon {
-  margin-block-start: clamp(1.15rem, 4.4cqi, 1.85rem);
-  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, serif;
-  font-size: clamp(1.4rem, 6cqi, 2.4rem);
-  line-height: 1;
-  color: var(--colon);
 }
 
 .status,
@@ -179,8 +95,15 @@ body {
   white-space: nowrap !important;
 }
 
+body.days-only .tick {
+  font-size: clamp(2.4rem, 18cqi, 5.2rem);
+}
+
+body.days-only .tick-group:nth-child(n + 2) {
+  display: none;
+}
+
 @media (forced-colors: active) {
-  .shell,
   .tick-flip,
   .tick-flip-panel {
     border-color: CanvasText;
@@ -189,37 +112,9 @@ body {
     color: CanvasText;
   }
 
-  .label,
-  .colon,
+  .tick-label,
   .status,
   .credit {
     color: CanvasText;
-  }
-}
-
-body.days-only .timer {
-  grid-template-columns: minmax(9rem, 16rem);
-  justify-content: center;
-}
-
-body.days-only .colon,
-body.days-only .unit:not([data-unit="days"]) {
-  display: none;
-}
-
-body.days-only .digits {
-  font-size: clamp(2.4rem, 18cqi, 4.8rem);
-  min-block-size: 4.4rem;
-}
-
-@media (prefers-color-scheme: dark) {
-  .shell {
-    box-shadow:
-      0 0.08rem 0 oklch(100% 0 0 / 0.06) inset,
-      0 0.8rem 1.8rem oklch(0% 0 0 / 0.28);
-  }
-
-  .tick-flip {
-    box-shadow: 0 0.1em 0.22em oklch(0% 0 0 / 0.35);
   }
 }

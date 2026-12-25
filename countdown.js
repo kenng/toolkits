@@ -1,61 +1,32 @@
-import Tick from "./vendor/flip.js";
-
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 const DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/;
 const TIME_ONLY = /^\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/;
 const HAS_OFFSET = /(?:Z|[+-]\d{2}:?\d{2})$/i;
 const MISSING_QUERY =
   "Add ?date=YYYY-MM-DD, ?day=YYYY-MM-DD, or ?time=HH:MM to start the countdown.";
-const ZERO = "00";
 
 const els = {
   timer: document.querySelector("#timer"),
-  days: document.querySelector("#days"),
-  hours: document.querySelector("#hours"),
-  minutes: document.querySelector("#minutes"),
-  seconds: document.querySelector("#seconds"),
   durationText: document.querySelector("#duration-text"),
   status: document.querySelector("#status"),
 };
 
 const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-function applyFlipStyle() {
-  const duration = motionQuery.matches ? 1 : 450;
-  const style = `rounded:0.28em;flip-duration:${duration}ms`;
-  for (const view of document.querySelectorAll('.digits [data-view="flip"]')) {
-    view.dataset.style = style;
-  }
-}
-
-applyFlipStyle();
-
-const counters = {
-  days: Tick.DOM.create(document.querySelector('[data-unit="days"] .tick'), {
-    credits: false,
-    value: ZERO,
-  }),
-  hours: Tick.DOM.create(document.querySelector('[data-unit="hours"] .tick'), {
-    credits: false,
-    value: ZERO,
-  }),
-  minutes: Tick.DOM.create(document.querySelector('[data-unit="minutes"] .tick'), {
-    credits: false,
-    value: ZERO,
-  }),
-  seconds: Tick.DOM.create(document.querySelector('[data-unit="seconds"] .tick'), {
-    credits: false,
-    value: ZERO,
-  }),
-};
-
-motionQuery.addEventListener("change", applyFlipStyle);
-
 const state = {
   target: null,
   timeZone: "",
   timerId: 0,
+  tick: null,
 };
+
+function applyFlipStyle() {
+  const duration = motionQuery.matches ? 1 : 800;
+  const style = `flip-duration:${duration}`;
+  for (const view of document.querySelectorAll('#timer [data-view="flip"]')) {
+    view.dataset.style = style;
+  }
+}
 
 async function ensureTemporal() {
   if (typeof Temporal !== "undefined") return;
@@ -158,10 +129,6 @@ function parseTarget(rawDate, rawTime, timeZone) {
   throw new RangeError(MISSING_QUERY);
 }
 
-function pad(value) {
-  return String(value).padStart(2, "0");
-}
-
 function setStatus(message) {
   if (!message) {
     els.status.hidden = true;
@@ -173,24 +140,15 @@ function setStatus(message) {
 }
 
 function renderUnits(duration) {
-  const next = {
-    days: pad(duration.days),
-    hours: pad(duration.hours),
-    minutes: pad(duration.minutes),
-    seconds: pad(duration.seconds),
-  };
+  const next = [duration.days, duration.hours, duration.minutes, duration.seconds];
 
-  els.days.textContent = next.days;
-  els.hours.textContent = next.hours;
-  els.minutes.textContent = next.minutes;
-  els.seconds.textContent = next.seconds;
-  counters.days.value = next.days;
-  counters.hours.value = next.hours;
-  counters.minutes.value = next.minutes;
-  counters.seconds.value = next.seconds;
+  if (state.tick) {
+    state.tick.value = next;
+  }
+
   els.timer.setAttribute(
     "aria-label",
-    `${next.days} days, ${next.hours} hours, ${next.minutes} minutes, ${next.seconds} seconds`,
+    `${next[0]} days, ${next[1]} hours, ${next[2]} minutes, ${next[3]} seconds`,
   );
   els.durationText.textContent = document.body.classList.contains("days-only")
     ? `${duration.days} ${duration.days === 1 ? "day" : "days"}`
@@ -250,12 +208,59 @@ function applyQuery() {
   tick();
 }
 
+function whenTickReady() {
+  return new Promise((resolve, reject) => {
+    const started = Date.now();
+
+    const check = () => {
+      const Tick = window.Tick;
+      if (Tick && Tick.supported === false) {
+        reject(new Error("Flip animation is unavailable in this browser."));
+        return;
+      }
+
+      const found = Tick && Tick.DOM.find(els.timer);
+      if (found) {
+        resolve(found);
+        return;
+      }
+
+      if (Tick && els.timer) {
+        resolve(
+          Tick.DOM.create(els.timer, {
+            credits: false,
+            value: [0, 0, 0, 0],
+          }),
+        );
+        return;
+      }
+
+      if (Date.now() - started > 4000) {
+        reject(new Error("Flip animation failed to load."));
+        return;
+      }
+
+      window.setTimeout(check, 20);
+    };
+
+    check();
+  });
+}
+
 async function main() {
   try {
+    state.tick = await whenTickReady();
+    applyFlipStyle();
+    motionQuery.addEventListener("change", applyFlipStyle);
     await ensureTemporal();
     applyQuery();
   } catch (error) {
-    renderUnits(zeroDuration());
+    try {
+      await ensureTemporal();
+      renderUnits(zeroDuration());
+    } catch {
+      // Keep the zeroed Flip markup if Temporal is also unavailable.
+    }
     setStatus(
       error instanceof Error
         ? error.message

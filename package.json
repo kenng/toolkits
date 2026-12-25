@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "bun run server.ts",
-    "vendor": "bun build ./node_modules/temporal-polyfill/global.esm.js --outfile ./vendor/temporal-polyfill.js --format=esm --minify --target=browser && bun build ./node_modules/@pqina/flip/dist/flip.module.js --outfile ./vendor/flip.js --format=esm --minify --target=browser && cp ./node_modules/@pqina/flip/dist/flip.min.css ./vendor/flip.min.css && cp ./node_modules/@pqina/flip/LICENSE ./vendor/FLIP-LICENSE"
+    "vendor": "bun build ./node_modules/temporal-polyfill/global.esm.js --outfile ./vendor/temporal-polyfill.js --format=esm --minify --target=browser && mkdir -p ./vendor/flip && cp ./node_modules/@pqina/flip/dist/flip.min.css ./vendor/flip/flip.min.css && cp ./node_modules/@pqina/flip/dist/flip.min.js ./vendor/flip/flip.min.js && cp ./node_modules/@pqina/flip/LICENSE ./vendor/FLIP-LICENSE"
   },
   "dependencies": {
     "@pqina/flip": "^1.8.4",

@@ -7,67 +7,41 @@
   <meta name="color-scheme" content="light dark" />
   <meta name="description" content="Flip-clock countdown widget. Add ?date=YYYY-MM-DD to start." />
   <title>Countdown</title>
-  <link rel="stylesheet" href="./vendor/flip.min.css" />
+  <link rel="stylesheet" href="./vendor/flip/flip.min.css" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 
 <body>
   <main class="widget">
     <h1 class="visually-hidden">Countdown</h1>
-    <div class="timer" id="timer" role="timer" aria-label="Countdown" aria-describedby="duration-text">
-      <div class="unit" data-unit="days">
-        <div class="shell">
-          <div class="digits tick" data-value="00" data-credits="false" aria-hidden="true">
-            <div data-repeat="true" data-transform="pad(00) -> split">
-              <span data-view="flip" data-style="rounded:0.28em;flip-duration:450ms"></span>
-            </div>
+    <div
+      class="tick"
+      id="timer"
+      data-credits="false"
+      data-value="[0,0,0,0]"
+      role="timer"
+      aria-label="Countdown"
+      aria-describedby="duration-text"
+    >
+      <div
+        data-repeat="true"
+        data-layout="horizontal center"
+        data-transform="preset(d, h, m, s) -> delay"
+        aria-hidden="true"
+      >
+        <div class="tick-group">
+          <div data-key="value" data-repeat="true" data-transform="pad(00) -> split -> delay">
+            <span data-view="flip"></span>
           </div>
-          <span class="label">Days</span>
+          <span data-key="label" data-view="text" class="tick-label"></span>
         </div>
-        <span class="value visually-hidden" id="days">00</span>
-      </div>
-      <span class="colon" aria-hidden="true">:</span>
-      <div class="unit" data-unit="hours">
-        <div class="shell">
-          <div class="digits tick" data-value="00" data-credits="false" aria-hidden="true">
-            <div data-repeat="true" data-transform="pad(00) -> split">
-              <span data-view="flip" data-style="rounded:0.28em;flip-duration:450ms"></span>
-            </div>
-          </div>
-          <span class="label">Hours</span>
-        </div>
-        <span class="value visually-hidden" id="hours">00</span>
-      </div>
-      <span class="colon" aria-hidden="true">:</span>
-      <div class="unit" data-unit="minutes">
-        <div class="shell">
-          <div class="digits tick" data-value="00" data-credits="false" aria-hidden="true">
-            <div data-repeat="true" data-transform="pad(00) -> split">
-              <span data-view="flip" data-style="rounded:0.28em;flip-duration:450ms"></span>
-            </div>
-          </div>
-          <span class="label">Minutes</span>
-        </div>
-        <span class="value visually-hidden" id="minutes">00</span>
-      </div>
-      <span class="colon" aria-hidden="true">:</span>
-      <div class="unit" data-unit="seconds">
-        <div class="shell">
-          <div class="digits tick" data-value="00" data-credits="false" aria-hidden="true">
-            <div data-repeat="true" data-transform="pad(00) -> split">
-              <span data-view="flip" data-style="rounded:0.28em;flip-duration:450ms"></span>
-            </div>
-          </div>
-          <span class="label">Seconds</span>
-        </div>
-        <span class="value visually-hidden" id="seconds">00</span>
       </div>
     </div>
     <p class="visually-hidden" id="duration-text"></p>
     <p class="status" id="status" role="status" hidden></p>
-    <p class="credit"><a href="https://pqina.nl/flip/">Flip animation by PQINA</a></p>
   </main>
-  <script type="module" src="./countdown.js"></script>
+  <script src="./vendor/flip/flip.min.js"></script>
+  <script src="./countdown.js"></script>
 </body>
 
 </html>
