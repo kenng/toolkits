@@ -1,0 +1,18 @@
+{
+  "name": "github-toolkits",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun run server.ts",
+    "vendor": "bun build ./node_modules/temporal-polyfill/global.esm.js --outfile ./vendor/temporal-polyfill.js --format=esm --minify --target=browser"
+  },
+  "dependencies": {
+    "temporal-polyfill": "^1.0.9"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  }
+}
