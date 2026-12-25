@@ -69,11 +69,13 @@ body {
   text-align: center;
 }
 
-.tick-label {
-  margin-block-start: 0.45em;
+.tick span.tick-label[data-view] {
+  display: block;
+  margin-block-start: 0.18em;
   font-size: 0.28em;
   font-weight: 600;
   letter-spacing: 0.16em;
+  line-height: 1.1;
   text-transform: uppercase;
   color: var(--muted);
 }
