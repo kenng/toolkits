@@ -9,6 +9,13 @@
   <title>Countdown</title>
   <link rel="stylesheet" href="./vendor/flip/flip.min.css" />
   <link rel="stylesheet" href="./styles.css" />
+  <script>
+    (function () {
+      if (location.search && location.search !== "?") {
+        document.documentElement.classList.add("query-given");
+      }
+    })();
+  </script>
 </head>
 
 <body>
@@ -27,6 +34,33 @@
       </div>
     </div>
     <p class="visually-hidden" id="duration-text"></p>
+    <form class="setup" id="setup" aria-labelledby="setup-title">
+      <h2 class="setup-title" id="setup-title">Set countdown</h2>
+      <div class="setup-fields">
+        <div class="field">
+          <label for="setup-date">Date</label>
+          <input id="setup-date" name="date" type="date" />
+        </div>
+        <div class="field">
+          <label for="setup-time">Time <span class="optional">optional</span></label>
+          <input id="setup-time" name="time" type="time" />
+        </div>
+      </div>
+      <div class="field field-check">
+        <input id="setup-days" name="days" type="checkbox" />
+        <label for="setup-days">Days only</label>
+      </div>
+      <div class="share" id="share" hidden>
+        <p class="share-label" id="share-url-label">Full URL</p>
+        <div class="share-row">
+          <p class="share-url" id="share-url" aria-labelledby="share-url-label"></p>
+          <span class="copy">
+            <button type="button" class="copy-button" command="--copy" commandfor="share-url">Copy</button>
+            <span class="tip" role="status"></span>
+          </span>
+        </div>
+      </div>
+    </form>
     <p class="status" id="status" role="status" hidden></p>
   </main>
   <script src="./vendor/flip/flip.min.js"></script>

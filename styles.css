@@ -42,9 +42,12 @@ body {
 .widget {
   container: widget / size;
   display: grid;
-  place-items: center;
+  justify-items: center;
+  align-content: center;
+  gap: 1rem;
   inline-size: 100%;
   block-size: 100dvb;
+  overflow: auto;
   padding: clamp(0.75rem, 3vmin, 2rem);
 }
 
@@ -92,6 +95,188 @@ body {
   color: inherit;
 }
 
+html.query-given .setup,
+.setup[hidden] {
+  display: none;
+}
+
+.setup {
+  display: grid;
+  gap: 0.85rem;
+  inline-size: min(100%, 28rem);
+  color: var(--ink);
+}
+
+.setup-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 650;
+  text-align: center;
+}
+
+.setup-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.field label,
+.share-label {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.optional {
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.field-check {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.field-check label {
+  color: var(--ink);
+  letter-spacing: 0;
+}
+
+.setup input[type="date"],
+.setup input[type="time"] {
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid color-mix(in oklch, var(--muted) 80%, var(--ink));
+  border-radius: 0.55rem;
+  background: color-mix(in oklch, var(--ink) 8%, transparent);
+  color: var(--ink);
+  font: inherit;
+  font-size: max(1rem, 1em);
+}
+
+.share-url {
+  margin: 0;
+  min-block-size: 2.75rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid color-mix(in oklch, var(--muted) 80%, var(--ink));
+  border-radius: 0.55rem;
+  background: color-mix(in oklch, var(--ink) 8%, transparent);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.setup input:focus-visible,
+.copy-button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.setup input:disabled {
+  opacity: 0.55;
+}
+
+.setup-help {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--muted);
+  text-align: center;
+}
+
+.share {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.share[hidden] {
+  display: none;
+}
+
+.share-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+  align-items: start;
+}
+
+.share-url {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.copy {
+  position: relative;
+  display: grid;
+  justify-items: center;
+}
+
+.copy-button {
+  min-inline-size: 4.5rem;
+  min-block-size: 2.75rem;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid color-mix(in oklch, var(--muted) 80%, var(--ink));
+  border-radius: 0.55rem;
+  background: color-mix(in oklch, var(--ink) 12%, transparent);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.copy-button[data-copied] {
+  background: color-mix(in oklch, oklch(62% 0.14 155) 22%, transparent);
+}
+
+.copy-button[data-failed] {
+  background: color-mix(in oklch, oklch(58% 0.18 25) 18%, transparent);
+}
+
+.tip {
+  position: absolute;
+  inset-block-start: calc(100% + 0.3rem);
+  font-size: 0.75rem;
+  color: var(--muted);
+  white-space: nowrap;
+  opacity: 0;
+}
+
+.copy-button[data-copied] + .tip,
+.copy-button[data-failed] + .tip {
+  opacity: 1;
+}
+
+body.setup-open {
+  background: light-dark(oklch(97% 0.012 90), oklch(16% 0.02 255));
+}
+
+body.setup-open .tick {
+  font-size: clamp(1.35rem, min(6.4vw, 14dvb), 4.25rem);
+}
+
+@supports (font-size: 1cqi) {
+  body.setup-open .tick {
+    font-size: clamp(1.35rem, min(6.4cqi, 14cqb), 4.25rem);
+  }
+}
+
+@media (max-width: 32rem) {
+  .setup-fields,
+  .share-row {
+    grid-template-columns: 1fr;
+  }
+}
+
 .visually-hidden:where(:not(:focus-within, :active)) {
   position: absolute !important;
   clip-path: inset(50%) !important;
@@ -129,7 +314,20 @@ body.days-only .tick-group:nth-child(n + 2) {
 
   .tick-label,
   .status,
-  .credit {
+  .credit,
+  .setup-help,
+  .field label,
+  .share-label,
+  .tip {
+    color: CanvasText;
+  }
+
+  .setup input[type="date"],
+  .setup input[type="time"],
+  .share-url,
+  .copy-button {
+    border-color: CanvasText;
+    background: Canvas;
     color: CanvasText;
   }
 }

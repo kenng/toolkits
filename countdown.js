@@ -9,9 +9,17 @@ const els = {
   timer: document.querySelector("#timer"),
   durationText: document.querySelector("#duration-text"),
   status: document.querySelector("#status"),
+  setup: document.querySelector("#setup"),
+  setupDate: document.querySelector("#setup-date"),
+  setupTime: document.querySelector("#setup-time"),
+  setupDays: document.querySelector("#setup-days"),
+  share: document.querySelector("#share"),
+  shareUrl: document.querySelector("#share-url"),
 };
 
 const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+const copyTimers = new WeakMap();
+let lastCopyMessage = "";
 
 const state = {
   target: null,
@@ -42,6 +50,10 @@ function queryValue(params, names) {
     if (value && value.trim()) return value.trim();
   }
   return "";
+}
+
+function queryIsGiven() {
+  return Boolean(window.location.search && window.location.search !== "?");
 }
 
 function resolveTimeZone(raw) {
@@ -166,6 +178,12 @@ function zeroDuration() {
   });
 }
 
+function stopCountdown() {
+  window.clearTimeout(state.timerId);
+  state.target = null;
+  state.timerId = 0;
+}
+
 function tick() {
   if (!state.target) return;
 
@@ -191,21 +209,202 @@ function scheduleTick() {
   state.timerId = window.setTimeout(tick, Math.max(50, 1000 - ms));
 }
 
-function applyQuery() {
-  const params = new URLSearchParams(window.location.search);
-  const rawDate = queryValue(params, ["date", "day", "until", "from"]);
-  const rawTime = queryValue(params, ["time"]);
-  const timeZone = resolveTimeZone(queryValue(params, ["tz", "timezone"]));
-
-  if (!rawDate && !rawTime) {
-    throw new RangeError(MISSING_QUERY);
-  }
-
+function startCountdown(rawDate, rawTime, rawTimeZone) {
+  const timeZone = resolveTimeZone(rawTimeZone);
   state.target = parseTarget(rawDate, rawTime, timeZone);
   state.timeZone = timeZone;
   document.body.classList.toggle("days-only", rawTime === "0");
   setStatus("");
   tick();
+}
+
+function applyQuery() {
+  const params = new URLSearchParams(window.location.search);
+  const rawDate = queryValue(params, ["date", "day", "until", "from"]);
+  const rawTime = queryValue(params, ["time"]);
+  const timeZone = queryValue(params, ["tz", "timezone"]);
+
+  if (!rawDate && !rawTime) {
+    throw new RangeError(MISSING_QUERY);
+  }
+
+  startCountdown(rawDate, rawTime, timeZone);
+}
+
+function shareUrl(date, time) {
+  const url = new URL(window.location.href);
+  url.search = "";
+  url.hash = "";
+  const parts = [];
+  if (date) parts.push(`date=${encodeURIComponent(date)}`);
+  if (time) parts.push(`time=${encodeURIComponent(time).replaceAll("%3A", ":")}`);
+  return `${url.origin}${url.pathname}${parts.length ? `?${parts.join("&")}` : ""}${url.hash}`;
+}
+
+function hideShare() {
+  els.share.hidden = true;
+  els.shareUrl.textContent = "";
+}
+
+function showShare(url) {
+  els.share.hidden = false;
+  els.shareUrl.textContent = url;
+}
+
+function resetIdleCountdown() {
+  stopCountdown();
+  document.body.classList.remove("days-only");
+  hideShare();
+  try {
+    renderUnits(zeroDuration());
+  } catch {
+    // Temporal may still be unavailable.
+  }
+}
+
+function setupValues() {
+  const date = els.setupDate.value.trim();
+  const daysOnly = els.setupDays.checked;
+  const time = daysOnly ? "0" : els.setupTime.value.trim();
+  return { date, time, daysOnly };
+}
+
+function syncSetup() {
+  const { date, time, daysOnly } = setupValues();
+  els.setupTime.disabled = daysOnly;
+  if (daysOnly) els.setupTime.value = "";
+
+  if (daysOnly && !date) {
+    resetIdleCountdown();
+    setStatus("Choose a date to show days only.");
+    return;
+  }
+
+  if (!date && !time) {
+    resetIdleCountdown();
+    setStatus("");
+    return;
+  }
+
+  try {
+    startCountdown(date, time, "");
+    showShare(shareUrl(date, time));
+  } catch (error) {
+    resetIdleCountdown();
+    setStatus(error instanceof Error ? error.message : MISSING_QUERY);
+  }
+}
+
+function showSetup() {
+  document.documentElement.classList.remove("query-given");
+  document.body.classList.add("setup-open");
+  els.setup.hidden = false;
+}
+
+function hideSetup() {
+  document.documentElement.classList.add("query-given");
+  document.body.classList.remove("setup-open");
+  els.setup.hidden = true;
+  hideShare();
+}
+
+function legacyCopy(text) {
+  const previousFocus = document.activeElement;
+  const field = Object.assign(document.createElement("textarea"), { value: text });
+  field.setAttribute("readonly", "");
+  field.style.cssText = "position:fixed;inset-block-start:0;opacity:0";
+  document.body.append(field);
+  field.select();
+  try {
+    return document.execCommand("copy");
+  } finally {
+    field.remove();
+    previousFocus?.focus({ preventScroll: true });
+  }
+}
+
+function reportCopy(button, ok) {
+  const tip = button.nextElementSibling;
+  window.clearTimeout(copyTimers.get(button));
+  button.removeAttribute("data-copied");
+  button.removeAttribute("data-failed");
+  let message = ok ? "Copied" : "Copy failed";
+  if (message === lastCopyMessage) message += "\u00A0";
+  lastCopyMessage = message;
+  if (tip) tip.textContent = "";
+  void button.offsetWidth;
+  button.setAttribute(ok ? "data-copied" : "data-failed", "");
+  window.requestAnimationFrame(() => {
+    if (tip) tip.textContent = message;
+  });
+  copyTimers.set(
+    button,
+    window.setTimeout(() => {
+      button.removeAttribute("data-copied");
+      button.removeAttribute("data-failed");
+      if (tip) tip.textContent = "";
+    }, 2000),
+  );
+}
+
+async function copyShareUrl(button, target) {
+  const text = target.matches("input, textarea")
+    ? target.value
+    : target.innerText.trim();
+  if (!text) return;
+  try {
+    await navigator.clipboard.writeText(text);
+    reportCopy(button, true);
+  } catch {
+    reportCopy(button, legacyCopy(text));
+  }
+}
+
+let copyBound = false;
+let setupBound = false;
+
+function bindCopyButton() {
+  if (copyBound) return;
+  copyBound = true;
+
+  document.addEventListener(
+    "command",
+    (event) => {
+      if (!event.command.startsWith("--copy")) return;
+      copyShareUrl(event.source, event.target);
+    },
+    true,
+  );
+
+  if (!("CommandEvent" in window)) {
+    document.addEventListener("click", (event) => {
+      if (event.defaultPrevented) return;
+      const button = event.target.closest('button[command^="--copy"]');
+      if (!button) return;
+      const target = document.getElementById(button.getAttribute("commandfor"));
+      if (target) copyShareUrl(button, target);
+    });
+  }
+
+  els.shareUrl.addEventListener("click", () => {
+    const range = document.createRange();
+    range.selectNodeContents(els.shareUrl);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+  });
+}
+
+function bindSetup() {
+  if (setupBound) return;
+  setupBound = true;
+
+  els.setup.addEventListener("submit", (event) => {
+    event.preventDefault();
+    syncSetup();
+  });
+  els.setup.addEventListener("input", syncSetup);
+  els.setup.addEventListener("change", syncSetup);
 }
 
 function whenTickReady() {
@@ -253,7 +452,18 @@ async function main() {
     applyFlipStyle();
     motionQuery.addEventListener("change", applyFlipStyle);
     await ensureTemporal();
-    applyQuery();
+    bindCopyButton();
+
+    if (queryIsGiven()) {
+      hideSetup();
+      applyQuery();
+      return;
+    }
+
+    showSetup();
+    bindSetup();
+    renderUnits(zeroDuration());
+    syncSetup();
   } catch (error) {
     try {
       await ensureTemporal();
@@ -261,6 +471,15 @@ async function main() {
     } catch {
       // Keep the zeroed Flip markup if Temporal is also unavailable.
     }
+
+    if (!queryIsGiven()) {
+      showSetup();
+      bindSetup();
+      bindCopyButton();
+    } else {
+      hideSetup();
+    }
+
     setStatus(
       error instanceof Error
         ? error.message
