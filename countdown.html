@@ -23,6 +23,14 @@
       if (/^[0-9a-f]{6}([0-9a-f]{2})?$/i.test(hex)) {
         document.documentElement.style.setProperty("--counter-primary", "#" + hex.slice(0, 6).toLowerCase());
       }
+      var textRaw = params.get("text") || params.get("ink") || params.get("textcolor") || params.get("textcolour") || "";
+      var textHex = String(textRaw).trim().replace(/^#/, "");
+      if (/^[0-9a-f]{3}$/i.test(textHex)) {
+        textHex = textHex[0] + textHex[0] + textHex[1] + textHex[1] + textHex[2] + textHex[2];
+      }
+      if (/^[0-9a-f]{6}([0-9a-f]{2})?$/i.test(textHex)) {
+        document.documentElement.style.setProperty("--counter-ink", "#" + textHex.slice(0, 6).toLowerCase());
+      }
     })();
   </script>
 </head>
@@ -63,9 +71,15 @@
         <input id="setup-days" name="days" type="checkbox" />
         <label for="setup-days">Days only</label>
       </div>
-      <div class="field">
-        <label for="setup-color">Primary colour</label>
-        <input id="setup-color" name="color" type="color" value="#333232" />
+      <div class="setup-fields">
+        <div class="field">
+          <label for="setup-color">Counter Background Colour</label>
+          <input id="setup-color" name="color" type="color" value="#333232" />
+        </div>
+        <div class="field">
+          <label for="setup-text-color">Counter Text Colour</label>
+          <input id="setup-text-color" name="text" type="color" value="#edebeb" />
+        </div>
       </div>
       <div class="share" id="share" hidden>
         <p class="share-label" id="share-url-label">Full URL</p>

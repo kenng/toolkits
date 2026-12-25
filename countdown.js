@@ -19,6 +19,7 @@ const els = {
   setupTime: document.querySelector("#setup-time"),
   setupDays: document.querySelector("#setup-days"),
   setupColor: document.querySelector("#setup-color"),
+  setupTextColor: document.querySelector("#setup-text-color"),
   share: document.querySelector("#share"),
   shareUrl: document.querySelector("#share-url"),
 };
@@ -32,6 +33,7 @@ const state = {
   timeZone: "",
   timerId: 0,
   tick: null,
+  inkCustom: false,
 };
 
 function applyFlipStyle() {
@@ -285,12 +287,15 @@ function contrastInk(primary) {
   return light >= dark ? DEFAULT_INK : "#1c1c1c";
 }
 
-function applyPrimary(raw) {
-  const primary = parsePrimary(raw) || DEFAULT_PRIMARY;
+function applyCounterColors(primaryRaw, inkRaw) {
+  const primary = parsePrimary(primaryRaw) || DEFAULT_PRIMARY;
+  const customInk = parsePrimary(inkRaw);
+  const ink = customInk || contrastInk(primary);
   document.documentElement.style.setProperty("--counter-primary", primary);
-  document.documentElement.style.setProperty("--counter-ink", contrastInk(primary));
+  document.documentElement.style.setProperty("--counter-ink", ink);
   if (els.setupColor) els.setupColor.value = primary;
-  return primary;
+  if (els.setupTextColor) els.setupTextColor.value = ink;
+  return { primary, ink, customInk: Boolean(customInk) };
 }
 
 function applyTitle(raw) {
@@ -314,7 +319,11 @@ function applyQuery() {
   const timeZone = queryValue(params, ["tz", "timezone"]);
 
   applyTitle(queryValue(params, ["title", "name"]));
-  applyPrimary(queryValue(params, ["color", "colour", "primary"]));
+  const colors = applyCounterColors(
+    queryValue(params, ["color", "colour", "primary"]),
+    queryValue(params, ["text", "ink", "textcolor", "textcolour"]),
+  );
+  state.inkCustom = colors.customInk;
 
   if (!rawDate && !rawTime) {
     throw new RangeError(MISSING_QUERY);
@@ -323,7 +332,7 @@ function applyQuery() {
   startCountdown(rawDate, rawTime, timeZone);
 }
 
-function shareUrl(date, time, title, color) {
+function shareUrl(date, time, title, color, ink) {
   const url = new URL(window.location.href);
   url.search = "";
   url.hash = "";
@@ -333,6 +342,9 @@ function shareUrl(date, time, title, color) {
   if (time) parts.push(`time=${encodeURIComponent(time).replaceAll("%3A", ":")}`);
   if (color && color !== DEFAULT_PRIMARY) {
     parts.push(`color=${encodeURIComponent(color.replace(/^#/, ""))}`);
+  }
+  if (ink && ink !== contrastInk(color || DEFAULT_PRIMARY)) {
+    parts.push(`text=${encodeURIComponent(ink.replace(/^#/, ""))}`);
   }
   return `${url.origin}${url.pathname}${parts.length ? `?${parts.join("&")}` : ""}${url.hash}`;
 }
@@ -363,12 +375,20 @@ function setupValues() {
   const date = els.setupDate.value.trim();
   const daysOnly = els.setupDays.checked;
   const time = daysOnly ? "0" : els.setupTime.value.trim();
-  const color = applyPrimary(els.setupColor.value);
-  return { title, date, time, daysOnly, color };
+  const colors = applyCounterColors(
+    els.setupColor.value,
+    state.inkCustom ? els.setupTextColor.value : "",
+  );
+  return { title, date, time, daysOnly, color: colors.primary, ink: colors.ink };
 }
 
-function syncSetup() {
-  const { title, date, time, daysOnly, color } = setupValues();
+function syncSetup(event) {
+  if (event?.target === els.setupTextColor) state.inkCustom = true;
+  if (event?.target === els.setupColor && !state.inkCustom && els.setupTextColor) {
+    els.setupTextColor.value = contrastInk(parsePrimary(els.setupColor.value) || DEFAULT_PRIMARY);
+  }
+
+  const { title, date, time, daysOnly, color, ink } = setupValues();
   els.setupTime.disabled = daysOnly;
   if (daysOnly) els.setupTime.value = "";
   applyTitle(title);
@@ -389,7 +409,7 @@ function syncSetup() {
 
   try {
     startCountdown(date, time, "");
-    showShare(shareUrl(date, time, title, color));
+    showShare(shareUrl(date, time, title, color, ink));
   } catch (error) {
     resetIdleCountdown();
     applyTitle(title);
@@ -562,7 +582,7 @@ async function main() {
       return;
     }
 
-    applyPrimary(DEFAULT_PRIMARY);
+    applyCounterColors(DEFAULT_PRIMARY, "");
 
     showSetup();
     bindSetup();
@@ -580,10 +600,17 @@ async function main() {
       showSetup();
       bindSetup();
       bindCopyButton();
-      applyPrimary(els.setupColor.value);
+      applyCounterColors(
+        els.setupColor.value,
+        state.inkCustom ? els.setupTextColor.value : "",
+      );
     } else {
       hideSetup();
-      applyPrimary(queryValue(new URLSearchParams(window.location.search), ["color", "colour", "primary"]));
+      const params = new URLSearchParams(window.location.search);
+      applyCounterColors(
+        queryValue(params, ["color", "colour", "primary"]),
+        queryValue(params, ["text", "ink", "textcolor", "textcolour"]),
+      );
     }
 
     setStatus(
