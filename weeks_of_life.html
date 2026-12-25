@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Life in Weeks — QuantX Bootcamp</title>
+  <title>My Life in Weeks</title>
   <link
     href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@300;400;500&display=swap"
     rel="stylesheet">
@@ -127,6 +127,20 @@
       font-style: italic;
       color: var(--muted);
       font-size: 15px;
+    }
+
+    .query-hint {
+      margin: 18px 0 0;
+      text-align: center;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      line-height: 1.65;
+      color: var(--muted);
+    }
+
+    .query-hint a {
+      color: var(--text);
+      word-break: break-all;
     }
 
     .card {
@@ -654,6 +668,11 @@
           </svg>
         </button>
       </form>
+      <p class="query-hint" id="query-hint">
+        Supported query:
+        <a
+          href="?dob=1990-05-12&amp;gender=Male&amp;ethnicity=East-Asian">?dob=1990-05-12&amp;gender=Male&amp;ethnicity=East-Asian</a>
+      </p>
     </div>
   </div>
 
@@ -843,11 +862,15 @@
       if (ethnicity) document.getElementById('inp-eth').value = ethnicity;
     }
 
+    function queryToken(value) {
+      return String(value || '').trim().replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '');
+    }
+
     function writeQuery(dob, gender, ethnicity) {
       var url = new URL(location.href);
       url.searchParams.set('dob', dob);
       url.searchParams.set('gender', gender);
-      url.searchParams.set('ethnicity', ethnicity);
+      url.searchParams.set('ethnicity', queryToken(ethnicity));
       url.searchParams.delete('date');
       url.searchParams.delete('birthday');
       url.searchParams.delete('birth');

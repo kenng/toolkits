@@ -45,5 +45,5 @@ const server = Bun.serve({
 });
 
 console.log(
-  `Toolkits: http://127.0.0.1:${server.port}/\nCountdown: http://127.0.0.1:${server.port}/countdown.html?date=2027-01-01\nWeeks of life: http://127.0.0.1:${server.port}/weeks_of_life.html?dob=1990-05-12&gender=Male&ethnicity=East%20Asian`,
+  `Toolkits: http://127.0.0.1:${server.port}/\nCountdown: http://127.0.0.1:${server.port}/countdown.html?date=2027-01-01\nWeeks of life: http://127.0.0.1:${server.port}/weeks_of_life.html?dob=1990-05-12&gender=Male&ethnicity=East-Asian`,
 );
