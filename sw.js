@@ -1,6 +1,7 @@
-const CACHE = "toolkits-pwa-v1";
+const CACHE = "toolkits-pwa-v2";
 const PRECACHE = [
   "./countdown.html",
+  "./countdown-title.js",
   "./countdown.js",
   "./countdown.webmanifest",
   "./styles.css",

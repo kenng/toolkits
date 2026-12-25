@@ -255,28 +255,23 @@ function setStatus(message) {
   els.status.textContent = message;
 }
 
-function pad2(value) {
-  return String(value).padStart(2, "0");
-}
-
 function remainingDurationLabel(duration) {
+  if (window.CountdownTitle) return CountdownTitle.remainingDurationLabel(duration);
   if (!duration) return "";
   if (duration.days >= 1) return String(duration.days);
-  return `${pad2(duration.hours)}H${pad2(duration.minutes)}M`;
+  return `${String(duration.hours).padStart(2, "0")}H${String(duration.minutes).padStart(2, "0")}M`;
 }
 
 function syncDocumentTitle() {
-  if (!queryIsGiven()) {
-    document.title = state.title || "Countdown";
+  const remaining = queryIsGiven() ? remainingDurationLabel(state.duration) : "";
+  if (window.CountdownTitle) {
+    document.title = CountdownTitle.formatPageTitle(remaining, state.title);
     return;
   }
-
-  const remaining = remainingDurationLabel(state.duration);
   if (!remaining) {
     document.title = state.title || "Countdown";
     return;
   }
-
   document.title = state.title ? `${remaining}: ${state.title}` : remaining;
 }
 
@@ -709,11 +704,15 @@ function whenTickReady() {
   });
 }
 
+async function readyTick() {
+  state.tick = await whenTickReady();
+  applyFlipStyle();
+  motionQuery.addEventListener("change", applyFlipStyle);
+  if (state.duration) renderUnits(state.duration);
+}
+
 async function main() {
   try {
-    state.tick = await whenTickReady();
-    applyFlipStyle();
-    motionQuery.addEventListener("change", applyFlipStyle);
     bindTickLayout();
     await ensureTemporal();
     bindCopyButton();
@@ -721,26 +720,25 @@ async function main() {
     if (queryIsGiven()) {
       hideSetup();
       applyQuery();
-      return;
-    }
-
-    applyCounterColors(DEFAULT_PRIMARY, "");
-
-    showSetup();
-    bindSetup();
-    renderUnits(zeroDuration());
-    syncSetup();
-  } catch (error) {
-    try {
-      await ensureTemporal();
+    } else {
+      applyCounterColors(DEFAULT_PRIMARY, "");
+      showSetup();
+      bindSetup();
       renderUnits(zeroDuration());
-    } catch {
-      // Keep the zeroed Flip markup if Temporal is also unavailable.
+      syncSetup();
     }
 
+    await readyTick();
+  } catch (error) {
     bindTickLayout();
 
     if (!queryIsGiven()) {
+      try {
+        await ensureTemporal();
+        renderUnits(zeroDuration());
+      } catch {
+        // Keep the zeroed Flip markup if Temporal is also unavailable.
+      }
       showSetup();
       bindSetup();
       bindCopyButton();
@@ -751,10 +749,25 @@ async function main() {
     } else {
       hideSetup();
       const params = new URLSearchParams(window.location.search);
+      applyTitle(queryValue(params, ["title", "name"]));
       applyCounterColors(
         queryValue(params, ["color", "colour", "primary"]),
         queryValue(params, ["text", "ink", "textcolor", "textcolour"]),
       );
+      if (!state.target) {
+        try {
+          await ensureTemporal();
+          applyQuery();
+        } catch {
+          if (!state.duration) {
+            try {
+              renderUnits(zeroDuration());
+            } catch {
+              // Temporal may still be unavailable.
+            }
+          }
+        }
+      }
     }
 
     setStatus(

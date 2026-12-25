@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "bun run server.ts",
+    "test": "bun test",
     "vendor": "bun build ./node_modules/temporal-polyfill/global.esm.js --outfile ./vendor/temporal-polyfill.js --format=esm --minify --target=browser && mkdir -p ./vendor/flip && cp ./node_modules/@pqina/flip/dist/flip.min.css ./vendor/flip/flip.min.css && cp ./node_modules/@pqina/flip/dist/flip.min.js ./vendor/flip/flip.min.js && cp ./node_modules/@pqina/flip/LICENSE ./vendor/FLIP-LICENSE"
   },
   "dependencies": {
