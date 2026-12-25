@@ -1,0 +1,33 @@
+{
+  "id": "./weeks_of_life.html",
+  "name": "My Life in Weeks",
+  "short_name": "Life Weeks",
+  "description": "Visualize a lifetime as weeks.",
+  "lang": "en",
+  "start_url": "./weeks_of_life.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fefefe",
+  "theme_color": "#c0392b",
+  "icons": [
+    {
+      "src": "./icons/weeks_of_life-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/weeks_of_life-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/weeks_of_life-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

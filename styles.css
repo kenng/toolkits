@@ -23,6 +23,11 @@ body {
   color: var(--ink);
 }
 
+html.pwa-standalone,
+html.pwa-standalone body {
+  background: light-dark(oklch(97% 0.012 90), oklch(16% 0.02 255));
+}
+
 body {
   display: grid;
   place-items: center;

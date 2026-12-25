@@ -445,14 +445,27 @@ function shareUrl(date, time, title, color, ink) {
   return `${url.origin}${url.pathname}${parts.length ? `?${parts.join("&")}` : ""}${url.hash}`;
 }
 
+function writeAppUrl(url) {
+  const next = new URL(url, window.location.href);
+  const target = `${next.pathname}${next.search}${next.hash}`;
+  const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+  if (target !== current) {
+    window.history.replaceState(null, "", target);
+  }
+}
+
 function hideShare() {
   els.share.hidden = true;
   els.shareUrl.textContent = "";
+  if (!queryIsGiven() || document.body.classList.contains("setup-open")) {
+    writeAppUrl(`${window.location.pathname}${window.location.hash}`);
+  }
 }
 
 function showShare(url) {
   els.share.hidden = false;
   els.shareUrl.textContent = url;
+  writeAppUrl(url);
 }
 
 function resetIdleCountdown() {

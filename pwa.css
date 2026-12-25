@@ -1,0 +1,72 @@
+html.pwa-standalone,
+html.pwa-standalone body {
+  background: light-dark(oklch(97% 0.012 90), oklch(16% 0.02 255));
+}
+
+html.pwa-standalone body {
+  padding:
+    env(safe-area-inset-top)
+    env(safe-area-inset-right)
+    env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+
+html.pwa-standalone .widget {
+  block-size: 100%;
+  min-block-size: 100dvb;
+}
+
+.pwa-install {
+  position: fixed;
+  z-index: 40;
+  inset-inline: max(0.75rem, env(safe-area-inset-left)) max(0.75rem, env(safe-area-inset-right));
+  inset-block-end: max(0.75rem, env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.65rem;
+  align-items: center;
+  max-inline-size: 28rem;
+  margin-inline: auto;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid color-mix(in oklch, CanvasText 18%, transparent);
+  border-radius: 0.8rem;
+  background: color-mix(in oklch, Canvas 88%, CanvasText);
+  color: CanvasText;
+  box-shadow: 0 0.6rem 1.6rem color-mix(in oklch, CanvasText 16%, transparent);
+  font: 0.86rem/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.pwa-install[hidden] {
+  display: none;
+}
+
+.pwa-install p {
+  margin: 0;
+}
+
+.pwa-install-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.pwa-install button {
+  min-block-size: 2.25rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid color-mix(in oklch, CanvasText 22%, transparent);
+  border-radius: 0.55rem;
+  background: color-mix(in oklch, CanvasText 8%, Canvas);
+  color: inherit;
+  font: inherit;
+  font-weight: 650;
+}
+
+.pwa-install button[data-install] {
+  background: CanvasText;
+  color: Canvas;
+  border-color: CanvasText;
+}
+
+.pwa-install button:focus-visible {
+  outline: 2px solid CanvasText;
+  outline-offset: 2px;
+}
