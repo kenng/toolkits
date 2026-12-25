@@ -63,15 +63,29 @@ body {
   text-wrap: balance;
 }
 
+.tick,
+.tick-font-probe {
+  font-size: clamp(1.75rem, min(7.6vw, 24dvb), 8rem);
+}
+
 .tick {
   margin-inline: auto;
   max-inline-size: 100%;
-  font-size: clamp(1.75rem, min(7.6vw, 24dvb), 8rem);
   font-family: inherit;
 }
 
+.tick-font-probe {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
 @supports (font-size: 1cqi) {
-  .tick {
+  .tick,
+  .tick-font-probe {
     font-size: clamp(1.75rem, min(7.6cqi, 24cqb), 8rem);
   }
 }
@@ -290,48 +304,51 @@ body.setup-open {
   background: light-dark(oklch(97% 0.012 90), oklch(16% 0.02 255));
 }
 
-body.setup-open .tick {
+body.setup-open .tick,
+body.setup-open .tick-font-probe {
   font-size: clamp(1.35rem, min(6.4vw, 14dvb), 4.25rem);
 }
 
 @supports (font-size: 1cqi) {
-  body.setup-open .tick {
+  body.setup-open .tick,
+  body.setup-open .tick-font-probe {
     font-size: clamp(1.35rem, min(6.4cqi, 14cqb), 4.25rem);
   }
 }
 
-body.tick-stacked:not(.days-only) .tick {
+html.tick-stacked body:not(.days-only) .tick {
+  min-inline-size: min(100%, var(--tick-mobile-min, 0px));
   font-size: clamp(1.75rem, min(9.2vw, 16dvb), 5.5rem);
 }
 
-body.tick-stacked:not(.days-only) .tick [data-layout~="horizontal"] {
+html.tick-stacked body:not(.days-only) .tick [data-layout~="horizontal"] {
   flex-wrap: wrap;
   justify-content: center;
   row-gap: 0.5em;
 }
 
-body.tick-stacked:not(.days-only) .tick-group {
+html.tick-stacked body:not(.days-only) .tick-group {
   margin-inline: 0.18em;
 }
 
-body.tick-stacked:not(.days-only) .tick-group:first-child {
+html.tick-stacked body:not(.days-only) .tick-group:first-child {
   flex: 0 0 100%;
 }
 
-body.tick-stacked:not(.days-only) .tick span.tick-label[data-view] {
+html.tick-stacked body:not(.days-only) .tick span.tick-label[data-view] {
   letter-spacing: 0.1em;
 }
 
-body.tick-stacked.setup-open:not(.days-only) .tick {
+html.tick-stacked body.setup-open:not(.days-only) .tick {
   font-size: clamp(1.35rem, min(7.2vw, 8dvb), 3.25rem);
 }
 
 @supports (font-size: 1cqi) {
-  body.tick-stacked:not(.days-only) .tick {
+  html.tick-stacked body:not(.days-only) .tick {
     font-size: clamp(1.75rem, min(9.2cqi, 16cqb), 5.5rem);
   }
 
-  body.tick-stacked.setup-open:not(.days-only) .tick {
+  html.tick-stacked body.setup-open:not(.days-only) .tick {
     font-size: clamp(1.35rem, min(7.2cqi, 8cqb), 3.25rem);
   }
 }

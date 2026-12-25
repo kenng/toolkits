@@ -33,6 +33,7 @@ const state = {
   timeZone: "",
   timerId: 0,
   tick: null,
+  days: 0,
   inkCustom: false,
 };
 
@@ -44,37 +45,46 @@ function applyFlipStyle() {
   }
 }
 
-function labelLineWidth(label) {
-  if (!label) return 0;
-  const range = document.createRange();
-  range.selectNodeContents(label);
-  return range.getBoundingClientRect().width;
+const TICK_DIGIT_EM = 1.25;
+const TICK_LINE_MARGIN_EM = 0.56;
+const TICK_STACK_MARGIN_EM = 0.36;
+const TICK_LABEL_EM = {
+  days: 0.89,
+  hours: 1.2,
+  minutes: 1.54,
+  seconds: 1.64,
+};
+
+function digitSlots(value) {
+  return Math.max(2, String(Math.trunc(Math.abs(Number(value) || 0))).length);
 }
 
-function groupLineWidth(group) {
-  if (getComputedStyle(group).display === "none") return 0;
-
-  let digits = 0;
-  for (const flip of group.querySelectorAll(".tick-flip")) {
-    const style = getComputedStyle(flip);
-    digits +=
-      flip.getBoundingClientRect().width +
-      Number.parseFloat(style.marginLeft) +
-      Number.parseFloat(style.marginRight);
-  }
-
-  const style = getComputedStyle(group);
-  const margins =
-    Number.parseFloat(style.marginLeft) + Number.parseFloat(style.marginRight);
-  return Math.max(digits, labelLineWidth(group.querySelector(".tick-label"))) + margins;
+function groupLineEm(digits, labelEm, marginEm) {
+  return Math.max(digits * TICK_DIGIT_EM, labelEm) + marginEm;
 }
 
-function measureTickLineWidth() {
-  let width = 0;
-  for (const group of els.timer.querySelectorAll(".tick-group")) {
-    width += groupLineWidth(group);
-  }
-  return width;
+function oneLineEm(days) {
+  return (
+    groupLineEm(digitSlots(days), TICK_LABEL_EM.days, TICK_LINE_MARGIN_EM) +
+    groupLineEm(2, TICK_LABEL_EM.hours, TICK_LINE_MARGIN_EM) +
+    groupLineEm(2, TICK_LABEL_EM.minutes, TICK_LINE_MARGIN_EM) +
+    groupLineEm(2, TICK_LABEL_EM.seconds, TICK_LINE_MARGIN_EM)
+  );
+}
+
+function mobileLineEm(days) {
+  const daysLine = groupLineEm(digitSlots(days), TICK_LABEL_EM.days, TICK_STACK_MARGIN_EM);
+  const timeLine =
+    groupLineEm(2, TICK_LABEL_EM.hours, TICK_STACK_MARGIN_EM) +
+    groupLineEm(2, TICK_LABEL_EM.minutes, TICK_STACK_MARGIN_EM) +
+    groupLineEm(2, TICK_LABEL_EM.seconds, TICK_STACK_MARGIN_EM);
+  return Math.max(daysLine, timeLine);
+}
+
+function probeFontSize() {
+  const probe = document.querySelector(".tick-font-probe");
+  if (probe) return Number.parseFloat(getComputedStyle(probe).fontSize) || 0;
+  return Number.parseFloat(getComputedStyle(els.timer).fontSize) || 0;
 }
 
 function availableTickWidth() {
@@ -87,18 +97,32 @@ function availableTickWidth() {
   );
 }
 
-function syncTickLayout() {
+function setTickReference(lineMin, mobileMin) {
+  const root = document.documentElement;
+  root.style.setProperty("--tick-line-min", `${lineMin}px`);
+  root.style.setProperty("--tick-mobile-min", `${mobileMin}px`);
+}
+
+function setTickStacked(stacked) {
+  document.documentElement.classList.toggle("tick-stacked", stacked);
+}
+
+function syncTickLayout(days = state.days) {
   if (!els.timer) return;
 
   if (document.body.classList.contains("days-only")) {
-    document.body.classList.remove("tick-stacked");
+    setTickStacked(false);
     return;
   }
 
-  document.body.classList.remove("tick-stacked");
-  const minWidth = measureTickLineWidth();
-  const available = availableTickWidth();
-  document.body.classList.toggle("tick-stacked", minWidth > available + 0.5);
+  const lineFont = probeFontSize();
+  const lineMin = oneLineEm(days) * lineFont;
+  const stacked = lineMin > availableTickWidth() + 0.5;
+  setTickStacked(stacked);
+  const mobileFont = stacked
+    ? Number.parseFloat(getComputedStyle(els.timer).fontSize) || lineFont
+    : lineFont;
+  setTickReference(lineMin, mobileLineEm(days) * mobileFont);
 }
 
 let tickLayoutBound = false;
@@ -111,8 +135,7 @@ function bindTickLayout() {
   if (widget && "ResizeObserver" in window) {
     new ResizeObserver(() => syncTickLayout()).observe(widget);
   }
-  window.addEventListener("resize", syncTickLayout);
-  syncTickLayout();
+  window.addEventListener("resize", () => syncTickLayout());
 }
 
 async function ensureTemporal() {
@@ -232,6 +255,7 @@ function setStatus(message) {
 
 function renderUnits(duration) {
   const next = [duration.days, duration.hours, duration.minutes, duration.seconds];
+  state.days = duration.days;
 
   if (state.tick) {
     state.tick.value = next;
@@ -246,8 +270,7 @@ function renderUnits(duration) {
     : duration.toLocaleString(undefined, {
       style: "long",
     });
-  syncTickLayout();
-  window.requestAnimationFrame(syncTickLayout);
+  syncTickLayout(duration.days);
 }
 
 function zeroDuration() {

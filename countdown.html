@@ -31,12 +31,39 @@
       if (/^[0-9a-f]{6}([0-9a-f]{2})?$/i.test(textHex)) {
         document.documentElement.style.setProperty("--counter-ink", "#" + textHex.slice(0, 6).toLowerCase());
       }
+
+      if (params.get("time") === "0") return;
+
+      var dateRaw = params.get("date") || params.get("day") || params.get("until") || params.get("from") || "";
+      var dayDigits = 2;
+      if (/^\d{4}-\d{2}-\d{2}/.test(dateRaw)) {
+        var targetMs = Date.parse(dateRaw.slice(0, 10) + "T00:00:00");
+        if (targetMs) {
+          var days = Math.max(0, Math.ceil((targetMs - Date.now()) / 86400000));
+          dayDigits = Math.max(2, String(days).length);
+        }
+      }
+
+      var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      var width = document.documentElement.clientWidth;
+      var height = document.documentElement.clientHeight;
+      var vmin = Math.min(width, height);
+      var pad = Math.min(Math.max(0.75 * rem, 0.03 * vmin), 2 * rem);
+      var font = Math.min(8 * rem, Math.max(1.75 * rem, Math.min(0.076 * width, 0.24 * height)));
+      var lineEm = Math.max(dayDigits * 1.25, 0.89) + 0.56 + 3 * (2.5 + 0.56);
+      var mobileEm = Math.max(Math.max(dayDigits * 1.25, 0.89) + 0.36, 3 * (2.5 + 0.36));
+      var lineMin = lineEm * font;
+      var available = width - pad * 2;
+      document.documentElement.style.setProperty("--tick-line-min", lineMin + "px");
+      document.documentElement.style.setProperty("--tick-mobile-min", mobileEm * font + "px");
+      document.documentElement.classList.toggle("tick-stacked", lineMin > available);
     })();
   </script>
 </head>
 
 <body>
   <main class="widget">
+    <div class="tick-font-probe" aria-hidden="true"></div>
     <h1 class="widget-title visually-hidden" id="widget-title">Countdown</h1>
     <div class="tick" id="timer" data-credits="false" data-value="[0,0,0,0]" role="timer" aria-label="Countdown"
       aria-describedby="duration-text">
