@@ -22,6 +22,7 @@ const els = {
   setupTextColor: document.querySelector("#setup-text-color"),
   share: document.querySelector("#share"),
   shareUrl: document.querySelector("#share-url"),
+  reset: document.querySelector("#reset"),
 };
 
 const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -87,13 +88,21 @@ function probeFontSize() {
   return Number.parseFloat(getComputedStyle(els.timer).fontSize) || 0;
 }
 
+function resetButtonWidth() {
+  if (!els.reset || getComputedStyle(els.reset).display === "none") return 0;
+  const stage = els.reset.parentElement;
+  const gap = stage ? Number.parseFloat(getComputedStyle(stage).columnGap) || 0 : 0;
+  return els.reset.offsetWidth + gap;
+}
+
 function availableTickWidth() {
   const widget = els.timer.closest(".widget") || document.documentElement;
   const style = getComputedStyle(widget);
   return (
     widget.clientWidth -
     Number.parseFloat(style.paddingLeft) -
-    Number.parseFloat(style.paddingRight)
+    Number.parseFloat(style.paddingRight) -
+    resetButtonWidth()
   );
 }
 
@@ -541,6 +550,52 @@ function hideSetup() {
   syncTickLayout();
 }
 
+function setupDateValue(rawDate) {
+  if (DATE_ONLY.test(rawDate)) return rawDate;
+  if (/^\d{4}-\d{2}-\d{2}/.test(rawDate)) return rawDate.slice(0, 10);
+  return "";
+}
+
+function setupTimeValue(rawTime) {
+  if (!rawTime || rawTime === "0" || !TIME_ONLY.test(rawTime)) return "";
+  const [hours, minutes] = rawTime.split(":");
+  return `${hours.padStart(2, "0")}:${minutes.padStart(2, "0")}`;
+}
+
+function fillSetupFromLocation() {
+  const params = new URLSearchParams(window.location.search);
+  let rawDate = queryValue(params, ["date", "day", "until", "from"]);
+  let rawTime = queryValue(params, ["time"]);
+  const title = queryValue(params, ["title", "name"]);
+  const color = queryValue(params, ["color", "colour", "primary"]);
+  const ink = queryValue(params, ["text", "ink", "textcolor", "textcolour"]);
+
+  if (rawDate && TIME_ONLY.test(rawDate) && !rawTime) {
+    rawTime = rawDate;
+    rawDate = "";
+  } else if (DATE_TIME.test(rawDate) && !rawTime) {
+    rawTime = rawDate.slice(11);
+    rawDate = rawDate.slice(0, 10);
+  }
+
+  els.setupTitle.value = title;
+  els.setupDate.value = setupDateValue(rawDate);
+  els.setupDays.checked = rawTime === "0";
+  els.setupTime.disabled = els.setupDays.checked;
+  els.setupTime.value = setupTimeValue(rawTime);
+
+  const colors = applyCounterColors(color, ink);
+  state.inkCustom = colors.customInk;
+}
+
+function resetQueryCountdown() {
+  fillSetupFromLocation();
+  writeAppUrl(`${window.location.pathname}${window.location.hash}`);
+  showSetup();
+  bindSetup();
+  syncSetup();
+}
+
 function legacyCopy(text) {
   const previousFocus = document.activeElement;
   const field = Object.assign(document.createElement("textarea"), { value: text });
@@ -595,6 +650,7 @@ async function copyShareUrl(button, target) {
 
 let copyBound = false;
 let setupBound = false;
+let resetBound = false;
 
 function bindCopyButton() {
   if (copyBound) return;
@@ -638,6 +694,12 @@ function bindSetup() {
   });
   els.setup.addEventListener("input", syncSetup);
   els.setup.addEventListener("change", syncSetup);
+}
+
+function bindReset() {
+  if (resetBound || !els.reset) return;
+  resetBound = true;
+  els.reset.addEventListener("click", resetQueryCountdown);
 }
 
 function whenTickReady() {
@@ -687,6 +749,7 @@ async function main() {
     bindTickLayout();
     await ensureTemporal();
     bindCopyButton();
+    bindReset();
 
     if (queryIsGiven()) {
       hideSetup();
@@ -709,6 +772,8 @@ async function main() {
     }
 
     bindTickLayout();
+
+    bindReset();
 
     if (!queryIsGiven()) {
       showSetup();

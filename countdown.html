@@ -62,7 +62,8 @@
       var lineEm = Math.max(dayDigits * 1.25, 0.89) + 0.56 + 3 * (2.5 + 0.56);
       var mobileEm = Math.max(Math.max(dayDigits * 1.25, 0.89) + 0.36, 3 * (2.5 + 0.36));
       var lineMin = lineEm * font;
-      var available = width - pad * 2;
+      var resetReserve = document.documentElement.classList.contains("query-given") ? 5.75 * rem : 0;
+      var available = width - pad * 2 - resetReserve;
       document.documentElement.style.setProperty("--tick-line-min", lineMin + "px");
       document.documentElement.style.setProperty("--tick-mobile-min", mobileEm * font + "px");
       document.documentElement.classList.toggle("tick-stacked", lineMin > available);
@@ -74,17 +75,20 @@
   <main class="widget">
     <div class="tick-font-probe" aria-hidden="true"></div>
     <h1 class="widget-title visually-hidden" id="widget-title">Countdown</h1>
-    <div class="tick" id="timer" data-credits="false" data-value="[0,0,0,0]" role="timer" aria-label="Countdown"
-      aria-describedby="duration-text">
-      <div data-repeat="true" data-layout="horizontal center" data-transform="preset(d, h, m, s) -> delay"
-        aria-hidden="true">
-        <div class="tick-group">
-          <div data-key="value" data-repeat="true" data-transform="pad(00) -> split -> delay">
-            <span data-view="flip"></span>
+    <div class="tick-stage">
+      <div class="tick" id="timer" data-credits="false" data-value="[0,0,0,0]" role="timer" aria-label="Countdown"
+        aria-describedby="duration-text">
+        <div data-repeat="true" data-layout="horizontal center" data-transform="preset(d, h, m, s) -> delay"
+          aria-hidden="true">
+          <div class="tick-group">
+            <div data-key="value" data-repeat="true" data-transform="pad(00) -> split -> delay">
+              <span data-view="flip"></span>
+            </div>
+            <span data-key="label" data-view="text" class="tick-label"></span>
           </div>
-          <span data-key="label" data-view="text" class="tick-label"></span>
         </div>
       </div>
+      <button type="button" class="tick-reset" id="reset">Reset</button>
     </div>
     <p class="visually-hidden" id="duration-text"></p>
     <form class="setup" id="setup" aria-labelledby="setup-title">

@@ -73,10 +73,54 @@ body {
   font-size: clamp(1.75rem, min(7.6vw, 24dvb), 8rem);
 }
 
+.tick-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.4rem, 1.6vw, 0.9rem);
+  max-inline-size: 100%;
+  inline-size: 100%;
+}
+
 .tick {
   margin-inline: auto;
   max-inline-size: 100%;
   font-family: inherit;
+}
+
+.tick-stage .tick {
+  margin-inline: 0;
+  inline-size: fit-content;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  flex: 0 1 auto;
+}
+
+.tick-reset {
+  display: none;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 4.5rem;
+  min-block-size: 2.75rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 0.55rem;
+  background: var(--counter-primary, #333232);
+  color: var(--counter-ink, #edebeb);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+html.query-given .tick-reset {
+  display: inline-flex;
+}
+
+.tick-reset:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 
 .tick-font-probe {
@@ -326,6 +370,13 @@ html.tick-stacked body:not(.days-only) .tick {
   font-size: clamp(1.75rem, min(9.2vw, 16dvb), 5.5rem);
 }
 
+html.query-given.tick-stacked body:not(.days-only) .tick-stage .tick {
+  inline-size: auto;
+  min-inline-size: 0;
+  max-inline-size: calc(100% - 5.5rem);
+  font-size: clamp(1.35rem, min(7.4vw, 14dvb), 4.5rem);
+}
+
 html.tick-stacked body:not(.days-only) .tick [data-layout~="horizontal"] {
   flex-wrap: wrap;
   justify-content: center;
@@ -351,6 +402,10 @@ html.tick-stacked body.setup-open:not(.days-only) .tick {
 @supports (font-size: 1cqi) {
   html.tick-stacked body:not(.days-only) .tick {
     font-size: clamp(1.75rem, min(9.2cqi, 16cqb), 5.5rem);
+  }
+
+  html.query-given.tick-stacked body:not(.days-only) .tick-stage .tick {
+    font-size: clamp(1.35rem, min(7.4cqi, 14cqb), 4.5rem);
   }
 
   html.tick-stacked body.setup-open:not(.days-only) .tick {
@@ -416,7 +471,8 @@ body.days-only .tick-group:nth-child(n + 2) {
   .setup input[type="text"],
   .setup input[type="color"],
   .share-url,
-  .copy-button {
+  .copy-button,
+  .tick-reset {
     border-color: CanvasText;
     background: Canvas;
     color: CanvasText;
