@@ -14,10 +14,96 @@ const els = {
   status: document.querySelector("#status"),
 };
 
+const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+class FlipUnit {
+  constructor(unit) {
+    this.card = unit.querySelector(".card");
+    this.face = unit.querySelector(".face span");
+    this.currents = unit.querySelectorAll(".curr");
+    this.nexts = unit.querySelectorAll(".next");
+    this.output = unit.querySelector(".value");
+    this.value = this.output.textContent;
+    this.pending = this.value;
+    this.foldBottom = this.card.querySelector(".fold.bottom");
+    this.foldBottom.addEventListener("animationend", (event) => {
+      if (event.target !== this.foldBottom) return;
+      this.finishFlip();
+    });
+  }
+
+  watchSettle() {
+    window.cancelAnimationFrame(this.settleFrame);
+    const tick = () => {
+      if (!this.card.classList.contains("flipping") || this.card.classList.contains("settling")) {
+        return;
+      }
+      const animation = this.foldBottom.getAnimations()[0];
+      if (animation && Number(animation.currentTime) >= 628) {
+        this.paint(this.value, this.value);
+        this.card.classList.add("settling");
+        return;
+      }
+      this.settleFrame = window.requestAnimationFrame(tick);
+    };
+    this.settleFrame = window.requestAnimationFrame(tick);
+  }
+
+  paint(current, next) {
+    this.face.textContent = current;
+    for (const node of this.currents) node.textContent = current;
+    for (const node of this.nexts) node.textContent = next;
+  }
+
+  finishFlip() {
+    window.cancelAnimationFrame(this.settleFrame);
+    this.paint(this.value, this.value);
+    this.card.classList.remove("flipping", "settling");
+    if (this.pending !== this.value) this.set(this.pending);
+  }
+
+  set(next, { animate = true } = {}) {
+    this.output.textContent = next;
+    this.pending = next;
+
+    if (next === this.value) {
+      this.paint(next, next);
+      return;
+    }
+
+    if (!animate || motionQuery.matches) {
+      this.value = next;
+      window.cancelAnimationFrame(this.settleFrame);
+      this.card.classList.remove("flipping", "settling");
+      this.paint(next, next);
+      return;
+    }
+
+    if (this.card.classList.contains("flipping")) {
+      this.finishFlip();
+    }
+
+    this.paint(this.value, next);
+    this.card.classList.remove("flipping", "settling");
+    void this.card.offsetWidth;
+    this.card.classList.add("flipping");
+    this.value = next;
+    this.watchSettle();
+  }
+}
+
+const flips = {
+  days: new FlipUnit(document.querySelector('[data-unit="days"]')),
+  hours: new FlipUnit(document.querySelector('[data-unit="hours"]')),
+  minutes: new FlipUnit(document.querySelector('[data-unit="minutes"]')),
+  seconds: new FlipUnit(document.querySelector('[data-unit="seconds"]')),
+};
+
 const state = {
   target: null,
   timeZone: "",
   timerId: 0,
+  started: false,
 };
 
 async function ensureTemporal() {
@@ -67,6 +153,21 @@ function nextTimeTarget(time, timeZone) {
 }
 
 function parseTarget(rawDate, rawTime, timeZone) {
+  if (rawTime === "0") {
+    if (!rawDate) {
+      throw new RangeError("Add ?date=YYYY-MM-DD with time=0 to show days.");
+    }
+    const day = DATE_ONLY.test(rawDate)
+      ? rawDate
+      : DATE_TIME.test(rawDate) || HAS_OFFSET.test(rawDate)
+        ? rawDate.slice(0, 10)
+        : "";
+    if (!DATE_ONLY.test(day)) {
+      throw new RangeError("Use a day such as 2027-01-01 with time=0.");
+    }
+    return zonedDateTime(day, "00:00:00", timeZone);
+  }
+
   if (rawDate && TIME_ONLY.test(rawDate) && !rawTime) {
     return nextTimeTarget(rawDate, timeZone);
   }
@@ -120,14 +221,16 @@ function setStatus(message) {
   els.status.textContent = message;
 }
 
-function renderUnits(duration) {
-  els.days.textContent = pad(duration.days);
-  els.hours.textContent = pad(duration.hours);
-  els.minutes.textContent = pad(duration.minutes);
-  els.seconds.textContent = pad(duration.seconds);
-  els.durationText.textContent = duration.toLocaleString(undefined, {
-    style: "long",
-  });
+function renderUnits(duration, { animate = true } = {}) {
+  flips.days.set(pad(duration.days), { animate });
+  flips.hours.set(pad(duration.hours), { animate });
+  flips.minutes.set(pad(duration.minutes), { animate });
+  flips.seconds.set(pad(duration.seconds), { animate });
+  els.durationText.textContent = document.body.classList.contains("days-only")
+    ? `${duration.days} ${duration.days === 1 ? "day" : "days"}`
+    : duration.toLocaleString(undefined, {
+      style: "long",
+    });
 }
 
 function zeroDuration() {
@@ -148,7 +251,8 @@ function tick() {
       ? now.until(state.target, { largestUnit: "day", smallestUnit: "second" })
       : zeroDuration();
 
-  renderUnits(remaining);
+  renderUnits(remaining, { animate: state.started });
+  state.started = true;
 
   if (remaining.sign === 0) {
     els.durationText.textContent = "Countdown complete";
@@ -176,6 +280,7 @@ function applyQuery() {
 
   state.target = parseTarget(rawDate, rawTime, timeZone);
   state.timeZone = timeZone;
+  document.body.classList.toggle("days-only", rawTime === "0");
   setStatus("");
   tick();
 }
@@ -185,7 +290,7 @@ async function main() {
     await ensureTemporal();
     applyQuery();
   } catch (error) {
-    renderUnits(zeroDuration());
+    renderUnits(zeroDuration(), { animate: false });
     setStatus(
       error instanceof Error
         ? error.message

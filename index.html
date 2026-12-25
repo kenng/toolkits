@@ -1,45 +1,86 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
-    <title>Countdown</title>
-    <link rel="stylesheet" href="./styles.css" />
-  </head>
-  <body>
-    <main class="widget">
-      <h1 class="visually-hidden">Countdown</h1>
-      <div
-        class="timer"
-        id="timer"
-        role="timer"
-        aria-label="Countdown"
-        aria-describedby="duration-text"
-      >
-        <div class="unit">
-          <span class="value" id="days">00</span>
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Countdown</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+
+<body>
+  <main class="widget">
+    <h1 class="visually-hidden">Countdown</h1>
+    <div class="timer" id="timer" role="timer" aria-label="Countdown" aria-describedby="duration-text">
+      <div class="unit" data-unit="days">
+        <div class="shell">
+          <div class="flip" aria-hidden="true">
+            <div class="card">
+              <div class="face"><span>00</span></div>
+              <div class="half top static"><span class="next">00</span></div>
+              <div class="half bottom static"><span class="curr">00</span></div>
+              <div class="half top fold"><span class="curr">00</span></div>
+              <div class="half bottom fold"><span class="next">00</span></div>
+            </div>
+          </div>
           <span class="label">Days</span>
         </div>
-        <span class="colon" aria-hidden="true">:</span>
-        <div class="unit">
-          <span class="value" id="hours">00</span>
+        <span class="value visually-hidden" id="days">00</span>
+      </div>
+      <span class="colon" aria-hidden="true">:</span>
+      <div class="unit" data-unit="hours">
+        <div class="shell">
+          <div class="flip" aria-hidden="true">
+            <div class="card">
+              <div class="face"><span>00</span></div>
+              <div class="half top static"><span class="next">00</span></div>
+              <div class="half bottom static"><span class="curr">00</span></div>
+              <div class="half top fold"><span class="curr">00</span></div>
+              <div class="half bottom fold"><span class="next">00</span></div>
+            </div>
+          </div>
           <span class="label">Hours</span>
         </div>
-        <span class="colon" aria-hidden="true">:</span>
-        <div class="unit">
-          <span class="value" id="minutes">00</span>
+        <span class="value visually-hidden" id="hours">00</span>
+      </div>
+      <span class="colon" aria-hidden="true">:</span>
+      <div class="unit" data-unit="minutes">
+        <div class="shell">
+          <div class="flip" aria-hidden="true">
+            <div class="card">
+              <div class="face"><span>00</span></div>
+              <div class="half top static"><span class="next">00</span></div>
+              <div class="half bottom static"><span class="curr">00</span></div>
+              <div class="half top fold"><span class="curr">00</span></div>
+              <div class="half bottom fold"><span class="next">00</span></div>
+            </div>
+          </div>
           <span class="label">Minutes</span>
         </div>
-        <span class="colon" aria-hidden="true">:</span>
-        <div class="unit">
-          <span class="value" id="seconds">00</span>
+        <span class="value visually-hidden" id="minutes">00</span>
+      </div>
+      <span class="colon" aria-hidden="true">:</span>
+      <div class="unit" data-unit="seconds">
+        <div class="shell">
+          <div class="flip" aria-hidden="true">
+            <div class="card">
+              <div class="face"><span>00</span></div>
+              <div class="half top static"><span class="next">00</span></div>
+              <div class="half bottom static"><span class="curr">00</span></div>
+              <div class="half top fold"><span class="curr">00</span></div>
+              <div class="half bottom fold"><span class="next">00</span></div>
+            </div>
+          </div>
           <span class="label">Seconds</span>
         </div>
+        <span class="value visually-hidden" id="seconds">00</span>
       </div>
-      <p class="visually-hidden" id="duration-text"></p>
-      <p class="status" id="status" role="status" hidden></p>
-    </main>
-    <script type="module" src="./countdown.js"></script>
-  </body>
+    </div>
+    <p class="visually-hidden" id="duration-text"></p>
+    <p class="status" id="status" role="status" hidden></p>
+  </main>
+  <script type="module" src="./countdown.js"></script>
+</body>
+
 </html>

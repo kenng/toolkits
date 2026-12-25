@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Life in Weeks — QuantX Bootcamp</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@300;400;500&display=swap"
+    rel="stylesheet">
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var map = {};
+      params.forEach(function (value, key) {
+        var normalized = String(key || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+        if (normalized && value && String(value).trim() && !map[normalized]) {
+          map[normalized] = String(value).trim();
+        }
+      });
+      function first(names) {
+        for (var i = 0; i < names.length; i++) {
+          if (map[names[i]]) return map[names[i]];
+        }
+        return '';
+      }
+      if (
+        first(['dob', 'date', 'birthday', 'birth', 'dateofbirth', 'birthdate', 'born']) &&
+        first(['gender', 'sex']) &&
+        first(['ethnicity', 'eth', 'ethnic', 'race'])
+      ) {
+        document.documentElement.classList.add('boot-query');
+      }
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #fefefe;
+      --surface: #ffffff;
+      --border: #e0ddd6;
+      --text: #1a1a1a;
+      --muted: #7a756b;
+      --dim: #bfb9ad;
+      --accent: #c0392b;
+      --teal: #1a8a7d;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Playfair Display', Georgia, serif;
+      min-height: 100vh;
+    }
+
+    .mono {
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        box-shadow: 0 0 4px rgba(34, 197, 94, 0.5), 0 0 12px rgba(34, 197, 94, 0.25);
+        opacity: 1;
+      }
+
+      50% {
+        box-shadow: 0 0 10px rgba(34, 197, 94, 0.8), 0 0 24px rgba(34, 197, 94, 0.4);
+        opacity: 0.7;
+      }
+    }
+
+    /* ===== FORM ===== */
+    #form-view {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      animation: fadeUp 0.7s ease-out;
+    }
+
+    #form-view.hidden {
+      display: none;
+    }
+
+    html.boot-query #form-view {
+      display: none;
+    }
+
+    .form-wrap {
+      max-width: 420px;
+      width: 100%;
+    }
+
+    .form-header {
+      text-align: center;
+      margin-bottom: 44px;
+    }
+
+    .form-header h1 {
+      font-size: 40px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .form-header p {
+      font-style: italic;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 36px;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.05);
+    }
+
+    .field {
+      margin-bottom: 22px;
+    }
+
+    .field label {
+      display: block;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      background: #f8f6f2;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.25s;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--teal);
+    }
+
+    .field select {
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' fill='%237a756b' viewBox='0 0 16 16'%3E%3Cpath d='M8 11.5L2.5 5h11z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 34px;
+    }
+
+    .row2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .btn-go {
+      width: 100%;
+      margin-top: 6px;
+      padding: 14px;
+      background: var(--text);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-family: 'Playfair Display', serif;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn-go:hover {
+      background: #333;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+    }
+
+    /* ===== GRID VIEW ===== */
+    #grid-view {
+      display: none;
+      padding: 28px 20px 100px;
+      animation: fadeUp 0.9s ease-out;
+    }
+
+    #grid-view.active {
+      display: block;
+    }
+
+    .top {
+      max-width: 680px;
+      margin: 0 auto 36px;
+    }
+
+    .top-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 24px;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      cursor: pointer;
+      padding: 6px 14px;
+      border-radius: 6px;
+      transition: all 0.25s;
+    }
+
+    .btn-back:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .top h1 {
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.15;
+      margin-bottom: 6px;
+    }
+
+    .top .desc {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+      margin-bottom: 20px;
+    }
+
+    .top .desc b {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* Stats */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      background: #f8f6f2;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 24px 16px;
+      margin-bottom: 12px;
+    }
+
+    .s-lbl {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .s-val {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 18px;
+      color: var(--text);
+    }
+
+    .s-val.tl {
+      color: var(--teal);
+    }
+
+    .s-val.rd {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .s-lbl.rd {
+      color: var(--accent);
+    }
+
+    .s-val.big {
+      font-size: 26px;
+      font-weight: 500;
+    }
+
+    .prog-row {
+      grid-column: 1 / -1;
+      padding-top: 2px;
+    }
+
+    .prog-bg {
+      width: 100%;
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .prog-fill {
+      height: 100%;
+      border-radius: 2px;
+      width: 0;
+      background: linear-gradient(90deg, #7eb8da, #8bc78a, #f0e36b, #e8985a, #cf6b6b);
+      transition: width 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Week axis labels */
+    .week-axis {
+      max-width: 680px;
+      margin: 0 auto 4px;
+      padding-left: 30px;
+      display: flex;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 8px;
+      color: var(--dim);
+    }
+
+    .week-axis span {
+      flex-shrink: 0;
+    }
+
+    /* Grid */
+    .grid-area {
+      max-width: 680px;
+      margin: 0 auto;
+      overflow-x: auto;
+      padding-bottom: 12px;
+    }
+
+    .grid-flex {
+      display: inline-flex;
+    }
+
+    .labels-col {
+      display: flex;
+      flex-direction: column;
+      padding-right: 6px;
+      flex-shrink: 0;
+    }
+
+    .yr-lbl {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9px;
+      color: var(--muted);
+      line-height: 1;
+      text-align: right;
+      min-width: 20px;
+    }
+
+    .dot-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .dot-row {
+      display: flex;
+      gap: 1px;
+      height: 10px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      flex-shrink: 0;
+      cursor: crosshair;
+      transition: transform 0.12s, opacity 0.12s;
+      position: relative;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .dot:hover {
+      transform: scale(1.8);
+      z-index: 30;
+      border-color: rgba(0, 0, 0, 0.3);
+      opacity: 0.85;
+    }
+
+    /* Future weeks: white with light border */
+    .dot.future {
+      background: #ffffff;
+      border: 1px solid #d5d0c7;
+    }
+
+    .dot.future:hover {
+      border-color: var(--accent);
+    }
+
+    /* Current week: black pulsing dot */
+    .dot.now {
+      background: #22c55e;
+      border-radius: 50%;
+      z-index: 10;
+      border: 2px solid #fff;
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+
+    /* Life phase labels on the right */
+    .phase-labels {
+      display: flex;
+      flex-direction: column;
+      padding-left: 14px;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .phase-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      display: flex;
+      align-items: center;
+      position: absolute;
+      right: 0;
+      white-space: nowrap;
+      padding-left: 8px;
+      border-left: 2px solid;
+    }
+
+    /* Tooltip */
+    #tip {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      z-index: 200;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      transition: opacity 0.25s;
+      pointer-events: none;
+    }
+
+    #tip .la {
+      color: var(--muted);
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+
+    #tip .va {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    #tip .sp {
+      width: 1px;
+      height: 14px;
+      background: var(--border);
+    }
+
+    #tip .dt {
+      color: var(--dim);
+      font-size: 10px;
+    }
+
+    #tip .hnt {
+      color: var(--muted);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    #tip .tag {
+      font-size: 9px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 500;
+      color: #fff;
+    }
+
+    /* Legend */
+    .legend {
+      max-width: 680px;
+      margin: 20px auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--muted);
+    }
+
+    .leg {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pip {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      flex-shrink: 0;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .pip.now-pip {
+      background: #22c55e;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 0 6px rgba(34, 197, 94, 0.4);
+    }
+
+    .pip.future-pip {
+      background: #fff;
+      border: 1px solid #d5d0c7;
+    }
+
+    /* Responsive */
+    @media (max-width: 720px) {
+      .dot {
+        width: 7px;
+        height: 7px;
+      }
+
+      .dot-row {
+        height: 7px;
+      }
+
+      .stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .s-val {
+        font-size: 15px;
+      }
+
+      .s-val.big {
+        font-size: 20px;
+      }
+
+      .form-header h1 {
+        font-size: 28px;
+      }
+
+      .card {
+        padding: 24px;
+      }
+
+      .row2 {
+        grid-template-columns: 1fr;
+      }
+
+      .top h1 {
+        font-size: 28px;
+      }
+
+      .phase-labels {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- =============== FORM =============== -->
+  <div id="form-view">
+    <div class="form-wrap">
+      <div class="form-header">
+        <h1>Your Life in Weeks</h1>
+        <p>Every box is one week. How many have you used?</p>
+      </div>
+      <form class="card" id="life-form" method="get">
+        <div class="field">
+          <label for="inp-dob">Date of Birth</label>
+          <input type="date" id="inp-dob" name="dob" autocomplete="bday" required />
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="inp-gender">Gender</label>
+            <select id="inp-gender" name="gender" autocomplete="sex">
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="inp-eth">Ethnicity</label>
+            <select id="inp-eth" name="ethnicity">
+              <option value="East Asian">East Asian</option>
+              <option value="South Asian">South Asian</option>
+              <option value="Southeast Asian">Southeast Asian</option>
+              <option value="White / European">White / European</option>
+              <option value="Black / African">Black / African</option>
+              <option value="Hispanic / Latino">Hispanic / Latino</option>
+              <option value="Middle Eastern">Middle Eastern</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn-go" type="submit">
+          Show My Life
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round">
+            <line x1="5" y1="12" x2="19" y2="12" />
+            <polyline points="13 6 19 12 13 18" />
+          </svg>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =============== GRID =============== -->
+  <div id="grid-view">
+    <div class="top">
+      <div class="top-header">
+        <div>
+          <h1>Your Life, in Weeks</h1>
+          <p class="desc" id="desc"></p>
+        </div>
+        <button class="btn-back" type="button" id="btn-back">&larr; Back</button>
+      </div>
+
+      <div class="stats">
+        <div>
+          <div class="s-lbl">Current Age</div>
+          <div class="s-val" id="s-age"></div>
+        </div>
+        <div>
+          <div class="s-lbl">Weeks Lived / Total</div>
+          <div class="s-val" id="s-wk"></div>
+        </div>
+        <div>
+          <div class="s-lbl">Life Progress</div>
+          <div class="s-val tl" id="s-pct"></div>
+        </div>
+        <div>
+          <div class="s-lbl rd">Weeks Remaining</div>
+          <div class="s-val rd big" id="s-left"></div>
+        </div>
+        <div class="prog-row">
+          <div class="prog-bg">
+            <div class="prog-fill" id="bar"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-area">
+      <div class="grid-flex">
+        <div class="labels-col" id="labels"></div>
+        <div class="dot-grid" id="dots"></div>
+      </div>
+    </div>
+
+    <div class="legend" id="legend"></div>
+  </div>
+
+  <!-- Tooltip -->
+  <div id="tip"><span class="hnt">Hover over a week to explore</span></div>
+
+  <script>
+    /* =============================================================
+       DATA
+       ============================================================= */
+    var ETH = {
+      'East Asian': 85, 'South Asian': 78, 'Southeast Asian': 76,
+      'White / European': 81, 'Black / African': 75, 'Hispanic / Latino': 82,
+      'Middle Eastern': 77, 'Other': 80
+    };
+    var GADJ = { Male: 0, Female: 3, Other: 1.5 };
+
+    /* =============================================================
+       LIFE PHASES — Wait But Why colour bands
+       Each phase has a colour. Lived weeks get that colour filled in.
+       Future weeks stay white/empty.
+       ============================================================= */
+    var PHASES = [
+      { name: 'Early Years', endAge: 5, color: '#7eb8da', bg: '#d4e8f4' },
+      { name: 'Childhood', endAge: 12, color: '#5a9bd5', bg: '#c5daf0' },
+      { name: 'Teenage', endAge: 18, color: '#8bc78a', bg: '#d4ecd4' },
+      { name: 'College', endAge: 22, color: '#f0e36b', bg: '#f7f2c8' },
+      { name: 'Young Adult', endAge: 30, color: '#f5c34b', bg: '#faeab5' },
+      { name: 'Career Prime', endAge: 45, color: '#e8985a', bg: '#f5d8b8' },
+      { name: 'Midlife', endAge: 60, color: '#e07b5a', bg: '#f2cfc0' },
+      { name: 'Senior', endAge: 75, color: '#cf6b6b', bg: '#ecc5c5' },
+      { name: 'Late Life', endAge: 999, color: '#b85c8a', bg: '#e3c4d6' }
+    ];
+
+    function getPhase(ageYear) {
+      for (var i = 0; i < PHASES.length; i++) {
+        if (ageYear < PHASES[i].endAge) return PHASES[i];
+      }
+      return PHASES[PHASES.length - 1];
+    }
+
+    function normalizeKey(value) {
+      return String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+    }
+
+    function queryMap(params) {
+      var map = {};
+      params.forEach(function (value, key) {
+        var normalized = normalizeKey(key);
+        if (normalized && value && String(value).trim() && !map[normalized]) {
+          map[normalized] = String(value).trim();
+        }
+      });
+      return map;
+    }
+
+    function queryValue(map, names) {
+      for (var i = 0; i < names.length; i++) {
+        if (map[names[i]]) return map[names[i]];
+      }
+      return '';
+    }
+
+    function optionKey(value) {
+      return normalizeKey(value);
+    }
+
+    function matchOption(raw, options, aliases) {
+      var key = optionKey(raw);
+      if (!key) return '';
+      if (aliases && aliases[key]) return aliases[key];
+      for (var i = 0; i < options.length; i++) {
+        if (optionKey(options[i]) === key) return options[i];
+      }
+      return '';
+    }
+
+    function makeLocalDate(year, month, day) {
+      var date = new Date(year, month - 1, day);
+      if (
+        date.getFullYear() !== year ||
+        date.getMonth() !== month - 1 ||
+        date.getDate() !== day
+      ) {
+        return null;
+      }
+      return date;
+    }
+
+    function parseLocalDate(raw) {
+      var value = String(raw || '').trim();
+      if (!value) return null;
+      var iso = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/.exec(value);
+      if (iso) return makeLocalDate(Number(iso[1]), Number(iso[2]), Number(iso[3]));
+      var dmy = /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/.exec(value);
+      if (dmy) return makeLocalDate(Number(dmy[3]), Number(dmy[2]), Number(dmy[1]));
+      return null;
+    }
+
+    function todayLocal() {
+      var now = new Date();
+      return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+
+    function genderOptions() {
+      return ['Male', 'Female', 'Other'];
+    }
+
+    function genderAliases() {
+      return {
+        m: 'Male', male: 'Male', man: 'Male',
+        f: 'Female', female: 'Female', woman: 'Female',
+        other: 'Other', o: 'Other'
+      };
+    }
+
+    function ethnicityOptions() {
+      return Object.keys(ETH);
+    }
+
+    function ethnicityAliases() {
+      return {
+        chinese: 'East Asian', eastasian: 'East Asian',
+        indian: 'South Asian', southasian: 'South Asian',
+        malay: 'Southeast Asian', malaysian: 'Southeast Asian',
+        southeastasian: 'Southeast Asian',
+        white: 'White / European', european: 'White / European',
+        caucasian: 'White / European', whiteeuropean: 'White / European',
+        black: 'Black / African', african: 'Black / African',
+        blackafrican: 'Black / African',
+        hispanic: 'Hispanic / Latino', latino: 'Hispanic / Latino',
+        hispaniclatino: 'Hispanic / Latino',
+        middleeastern: 'Middle Eastern', arab: 'Middle Eastern',
+        other: 'Other', others: 'Other'
+      };
+    }
+
+    function fillForm(dob, gender, ethnicity) {
+      if (dob) document.getElementById('inp-dob').value = dob;
+      if (gender) document.getElementById('inp-gender').value = gender;
+      if (ethnicity) document.getElementById('inp-eth').value = ethnicity;
+    }
+
+    function writeQuery(dob, gender, ethnicity) {
+      var url = new URL(location.href);
+      url.searchParams.set('dob', dob);
+      url.searchParams.set('gender', gender);
+      url.searchParams.set('ethnicity', ethnicity);
+      url.searchParams.delete('date');
+      url.searchParams.delete('birthday');
+      url.searchParams.delete('birth');
+      url.searchParams.delete('sex');
+      url.searchParams.delete('eth');
+      history.replaceState(null, '', url.pathname + url.search + url.hash);
+    }
+
+    function isoDate(date) {
+      var month = String(date.getMonth() + 1).padStart(2, '0');
+      var day = String(date.getDate()).padStart(2, '0');
+      return date.getFullYear() + '-' + month + '-' + day;
+    }
+
+    function readQuery() {
+      var map = queryMap(new URLSearchParams(location.search));
+      var dobRaw = queryValue(map, ['dob', 'date', 'birthday', 'birth', 'dateofbirth', 'birthdate', 'born']);
+      var genderRaw = queryValue(map, ['gender', 'sex']);
+      var ethnicityRaw = queryValue(map, ['ethnicity', 'eth', 'ethnic', 'race']);
+      var gender = matchOption(genderRaw, genderOptions(), genderAliases()) || (genderRaw ? 'Other' : '');
+      var ethnicity = matchOption(ethnicityRaw, ethnicityOptions(), ethnicityAliases()) || (ethnicityRaw ? 'Other' : '');
+      var birth = parseLocalDate(dobRaw);
+      var complete = Boolean(dobRaw && genderRaw && ethnicityRaw);
+      var valid = Boolean(
+        birth &&
+        birth <= todayLocal() &&
+        gender &&
+        ethnicity
+      );
+      return {
+        dob: birth ? isoDate(birth) : '',
+        gender: gender,
+        ethnicity: ethnicity,
+        complete: complete,
+        valid: complete && valid
+      };
+    }
+
+    /* =============================================================
+       VISUALIZE
+       ============================================================= */
+    function visualize(options) {
+      options = options || {};
+      var dobStr = document.getElementById('inp-dob').value;
+      var birth = parseLocalDate(dobStr);
+      if (!birth) {
+        if (!options.silent) alert('Please enter your date of birth.');
+        return false;
+      }
+      if (birth > todayLocal()) {
+        if (!options.silent) alert('Date of birth cannot be in the future.');
+        return false;
+      }
+
+      var gender = document.getElementById('inp-gender').value;
+      var ethnicity = document.getElementById('inp-eth').value;
+      var today = new Date();
+
+      var expYears = ETH[ethnicity] + GADJ[gender];
+      var expWeeks = Math.floor(expYears * 52.177);
+
+      var msLived = today - birth;
+      var daysLived = Math.floor(msLived / 86400000);
+      var wksLived = Math.floor(daysLived / 7);
+      var ageY = Math.floor(daysLived / 365.25);
+      var ageM = Math.floor((daysLived % 365.25) / 30.44);
+      var ageD = Math.floor(daysLived % 30.44);
+      var pct = ((wksLived / expWeeks) * 100).toFixed(1);
+      var remaining = Math.max(0, expWeeks - wksLived);
+
+      // Stats
+      document.getElementById('s-age').textContent = ageY + 'y ' + ageM + 'm ' + ageD + 'd';
+      document.getElementById('s-wk').textContent = wksLived.toLocaleString() + ' / ' + expWeeks.toLocaleString();
+      document.getElementById('s-pct').textContent = pct + '%';
+      document.getElementById('s-left').textContent = remaining.toLocaleString();
+      document.getElementById('desc').innerHTML =
+        'Estimated <b>' + expYears + ' years</b> for a ' +
+        gender.toLowerCase() + ', ' + ethnicity + ' individual.';
+
+      setTimeout(function () {
+        document.getElementById('bar').style.width = pct + '%';
+      }, 200);
+
+      // Decade labels
+      var labelBox = document.getElementById('labels');
+      labelBox.innerHTML = '';
+      var rowH = 11; // 10px dot + 1px gap
+      for (var d = 0; d <= expYears; d += 5) {
+        var lbl = document.createElement('div');
+        lbl.className = 'yr-lbl';
+        lbl.textContent = d;
+        lbl.style.height = (5 * rowH) + 'px';
+        if (d % 10 !== 0) lbl.style.color = '#ddd8ce';
+        labelBox.appendChild(lbl);
+      }
+
+      // Grid
+      var grid = document.getElementById('dots');
+      grid.innerHTML = '';
+      var tip = document.getElementById('tip');
+      var totalRows = Math.ceil(expYears);
+
+      for (var y = 0; y < totalRows; y++) {
+        var row = document.createElement('div');
+        row.className = 'dot-row';
+        var phase = getPhase(y);
+
+        for (var w = 0; w < 52; w++) {
+          var idx = y * 52 + w;
+          if (idx >= expWeeks) break;
+
+          var dot = document.createElement('div');
+          dot.className = 'dot';
+
+          if (idx === wksLived) {
+            // Current week
+            dot.classList.add('now');
+          } else if (idx < wksLived) {
+            // Lived — filled with phase colour
+            dot.style.background = phase.color;
+            dot.style.borderColor = 'rgba(0,0,0,0.12)';
+          } else {
+            // Future — white box with tinted border from the phase
+            dot.classList.add('future');
+            dot.style.borderColor = phase.bg;
+            dot.style.background = phase.bg;
+          }
+
+          // Tooltip
+          (function (yearIdx, weekIdx, globalIdx, phaseName, phaseColor) {
+            var wkDate = new Date(birth);
+            wkDate.setDate(wkDate.getDate() + globalIdx * 7);
+            var dateStr = wkDate.toLocaleDateString('en-SG', {
+              day: 'numeric', month: 'short', year: 'numeric'
+            });
+            var isLived = globalIdx < wksLived;
+            var isCurrent = globalIdx === wksLived;
+
+            dot.addEventListener('mouseenter', function () {
+              tip.style.opacity = '1';
+              var tagBg = isCurrent ? '#111' : isLived ? phaseColor : '#ccc';
+              var tagText = isCurrent ? 'NOW' : isLived ? phaseName : phaseName;
+              tip.innerHTML =
+                '<span class="la">Age</span> <span class="va">' + yearIdx + '</span>' +
+                '<span class="sp"></span>' +
+                '<span class="la">Week</span> <span class="va">' + (weekIdx + 1) + '</span>' +
+                '<span class="sp"></span>' +
+                '<span class="dt">' + dateStr + '</span>' +
+                '<span class="sp"></span>' +
+                '<span class="tag" style="background:' + tagBg + '">' + tagText + '</span>';
+            });
+
+            dot.addEventListener('mouseleave', function () {
+              tip.innerHTML = '<span class="hnt">Hover over a week to explore</span>';
+            });
+          })(y, w, idx, phase.name, phase.color);
+
+          row.appendChild(dot);
+        }
+        grid.appendChild(row);
+      }
+
+      // Build legend dynamically
+      var legendEl = document.getElementById('legend');
+      legendEl.innerHTML = '';
+      for (var p = 0; p < PHASES.length; p++) {
+        if (PHASES[p].endAge > expYears && p > 0) break;
+        var item = document.createElement('div');
+        item.className = 'leg';
+        item.innerHTML = '<div class="pip" style="background:' + PHASES[p].color + '"></div> ' + PHASES[p].name;
+        legendEl.appendChild(item);
+      }
+      // Add "now" and "future" to legend
+      var nowLeg = document.createElement('div');
+      nowLeg.className = 'leg';
+      nowLeg.innerHTML = '<div class="pip now-pip"></div> You Are Here';
+      legendEl.appendChild(nowLeg);
+
+      var futLeg = document.createElement('div');
+      futLeg.className = 'leg';
+      futLeg.innerHTML = '<div class="pip future-pip"></div> Unlived';
+      legendEl.appendChild(futLeg);
+
+      // Switch views
+      document.documentElement.classList.remove('boot-query');
+      document.getElementById('form-view').classList.add('hidden');
+      document.getElementById('grid-view').classList.add('active');
+      tip.style.opacity = '1';
+      return true;
+    }
+
+    function goBack() {
+      document.documentElement.classList.remove('boot-query');
+      document.getElementById('form-view').classList.remove('hidden');
+      document.getElementById('grid-view').classList.remove('active');
+      document.getElementById('tip').style.opacity = '0';
+      document.getElementById('bar').style.width = '0%';
+      var url = new URL(location.href);
+      url.search = '';
+      history.replaceState(null, '', url.pathname + url.hash);
+    }
+
+    function showForm() {
+      document.documentElement.classList.remove('boot-query');
+      document.getElementById('form-view').classList.remove('hidden');
+      document.getElementById('grid-view').classList.remove('active');
+    }
+
+    function bootFromQuery() {
+      var query = readQuery();
+      fillForm(
+        parseLocalDate(query.dob) ? query.dob : '',
+        query.gender,
+        query.ethnicity
+      );
+
+      if (query.valid && visualize({ silent: true })) {
+        writeQuery(
+          document.getElementById('inp-dob').value,
+          document.getElementById('inp-gender').value,
+          document.getElementById('inp-eth').value
+        );
+        return;
+      }
+
+      showForm();
+    }
+
+    document.getElementById('life-form').addEventListener('submit', function (event) {
+      event.preventDefault();
+      if (!visualize()) return;
+      writeQuery(
+        document.getElementById('inp-dob').value,
+        document.getElementById('inp-gender').value,
+        document.getElementById('inp-eth').value
+      );
+    });
+
+    document.getElementById('btn-back').addEventListener('click', goBack);
+
+    document.getElementById('inp-dob').max = isoDate(todayLocal());
+
+    bootFromQuery();
+  </script>
+</body>
+
+</html>

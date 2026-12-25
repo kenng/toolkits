@@ -27,5 +27,5 @@ const server = Bun.serve({
 });
 
 console.log(
-  `Countdown widget: http://127.0.0.1:${server.port}/?date=2027-01-01`,
+  `Countdown widget: http://127.0.0.1:${server.port}/?date=2027-01-01\nWeeks of life: http://127.0.0.1:${server.port}/weeks_of_life.html?dob=1990-05-12&gender=Male&ethnicity=East%20Asian`,
 );
