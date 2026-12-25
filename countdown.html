@@ -14,6 +14,15 @@
       if (location.search && location.search !== "?") {
         document.documentElement.classList.add("query-given");
       }
+      var params = new URLSearchParams(location.search);
+      var raw = params.get("color") || params.get("colour") || params.get("primary") || "";
+      var hex = String(raw).trim().replace(/^#/, "");
+      if (/^[0-9a-f]{3}$/i.test(hex)) {
+        hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
+      }
+      if (/^[0-9a-f]{6}([0-9a-f]{2})?$/i.test(hex)) {
+        document.documentElement.style.setProperty("--counter-primary", "#" + hex.slice(0, 6).toLowerCase());
+      }
     })();
   </script>
 </head>
@@ -53,6 +62,10 @@
       <div class="field field-check">
         <input id="setup-days" name="days" type="checkbox" />
         <label for="setup-days">Days only</label>
+      </div>
+      <div class="field">
+        <label for="setup-color">Primary colour</label>
+        <input id="setup-color" name="color" type="color" value="#333232" />
       </div>
       <div class="share" id="share" hidden>
         <p class="share-label" id="share-url-label">Full URL</p>

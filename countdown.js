@@ -4,6 +4,9 @@ const TIME_ONLY = /^\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/;
 const HAS_OFFSET = /(?:Z|[+-]\d{2}:?\d{2})$/i;
 const MISSING_QUERY =
   "Add ?date=YYYY-MM-DD, ?day=YYYY-MM-DD, or ?time=HH:MM to start the countdown.";
+const DEFAULT_PRIMARY = "#333232";
+const DEFAULT_INK = "#edebeb";
+const HEX_COLOR = /^#?([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 
 const els = {
   timer: document.querySelector("#timer"),
@@ -15,6 +18,7 @@ const els = {
   setupDate: document.querySelector("#setup-date"),
   setupTime: document.querySelector("#setup-time"),
   setupDays: document.querySelector("#setup-days"),
+  setupColor: document.querySelector("#setup-color"),
   share: document.querySelector("#share"),
   shareUrl: document.querySelector("#share-url"),
 };
@@ -220,6 +224,75 @@ function startCountdown(rawDate, rawTime, rawTimeZone) {
   tick();
 }
 
+function expandHex(hex) {
+  if (hex.length === 3) {
+    return hex.split("").map((part) => part + part).join("");
+  }
+  return hex.slice(0, 6);
+}
+
+function cssColorToHex(value) {
+  const probe = document.createElement("span");
+  probe.style.color = value;
+  if (!probe.style.color) return "";
+  document.body.append(probe);
+  const computed = getComputedStyle(probe).color;
+  probe.remove();
+  const channels = computed.match(/[\d.]+/g);
+  if (!channels || channels.length < 3) return "";
+  return `#${channels
+    .slice(0, 3)
+    .map((channel) => Number(channel).toString(16).padStart(2, "0"))
+    .join("")}`;
+}
+
+function parsePrimary(raw) {
+  const value = String(raw || "").trim();
+  if (!value) return "";
+  if (HEX_COLOR.test(value)) {
+    return `#${expandHex(value.replace(/^#/, "").toLowerCase())}`;
+  }
+  if (typeof CSS !== "undefined" && CSS.supports("color", value)) {
+    return cssColorToHex(value);
+  }
+  return "";
+}
+
+function channelLuminance(channel) {
+  const value = channel / 255;
+  return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+}
+
+function relativeLuminance(hex) {
+  const value = Number.parseInt(hex.slice(1), 16);
+  return (
+    0.2126 * channelLuminance((value >> 16) & 255) +
+    0.7152 * channelLuminance((value >> 8) & 255) +
+    0.0722 * channelLuminance(value & 255)
+  );
+}
+
+function contrastRatio(first, second) {
+  const lighter = Math.max(first, second);
+  const darker = Math.min(first, second);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+function contrastInk(primary) {
+  const background = relativeLuminance(primary);
+  const light = contrastRatio(background, relativeLuminance(DEFAULT_INK));
+  const dark = contrastRatio(background, relativeLuminance("#1c1c1c"));
+  return light >= dark ? DEFAULT_INK : "#1c1c1c";
+}
+
+function applyPrimary(raw) {
+  const primary = parsePrimary(raw) || DEFAULT_PRIMARY;
+  document.documentElement.style.setProperty("--counter-primary", primary);
+  document.documentElement.style.setProperty("--counter-ink", contrastInk(primary));
+  if (els.setupColor) els.setupColor.value = primary;
+  return primary;
+}
+
 function applyTitle(raw) {
   const title = String(raw || "").trim();
   if (!title) {
@@ -241,6 +314,7 @@ function applyQuery() {
   const timeZone = queryValue(params, ["tz", "timezone"]);
 
   applyTitle(queryValue(params, ["title", "name"]));
+  applyPrimary(queryValue(params, ["color", "colour", "primary"]));
 
   if (!rawDate && !rawTime) {
     throw new RangeError(MISSING_QUERY);
@@ -249,7 +323,7 @@ function applyQuery() {
   startCountdown(rawDate, rawTime, timeZone);
 }
 
-function shareUrl(date, time, title) {
+function shareUrl(date, time, title, color) {
   const url = new URL(window.location.href);
   url.search = "";
   url.hash = "";
@@ -257,6 +331,9 @@ function shareUrl(date, time, title) {
   if (title) parts.push(`title=${encodeURIComponent(title)}`);
   if (date) parts.push(`date=${encodeURIComponent(date)}`);
   if (time) parts.push(`time=${encodeURIComponent(time).replaceAll("%3A", ":")}`);
+  if (color && color !== DEFAULT_PRIMARY) {
+    parts.push(`color=${encodeURIComponent(color.replace(/^#/, ""))}`);
+  }
   return `${url.origin}${url.pathname}${parts.length ? `?${parts.join("&")}` : ""}${url.hash}`;
 }
 
@@ -286,11 +363,12 @@ function setupValues() {
   const date = els.setupDate.value.trim();
   const daysOnly = els.setupDays.checked;
   const time = daysOnly ? "0" : els.setupTime.value.trim();
-  return { title, date, time, daysOnly };
+  const color = applyPrimary(els.setupColor.value);
+  return { title, date, time, daysOnly, color };
 }
 
 function syncSetup() {
-  const { title, date, time, daysOnly } = setupValues();
+  const { title, date, time, daysOnly, color } = setupValues();
   els.setupTime.disabled = daysOnly;
   if (daysOnly) els.setupTime.value = "";
   applyTitle(title);
@@ -311,7 +389,7 @@ function syncSetup() {
 
   try {
     startCountdown(date, time, "");
-    showShare(shareUrl(date, time, title));
+    showShare(shareUrl(date, time, title, color));
   } catch (error) {
     resetIdleCountdown();
     applyTitle(title);
@@ -484,6 +562,8 @@ async function main() {
       return;
     }
 
+    applyPrimary(DEFAULT_PRIMARY);
+
     showSetup();
     bindSetup();
     renderUnits(zeroDuration());
@@ -500,8 +580,10 @@ async function main() {
       showSetup();
       bindSetup();
       bindCopyButton();
+      applyPrimary(els.setupColor.value);
     } else {
       hideSetup();
+      applyPrimary(queryValue(new URLSearchParams(window.location.search), ["color", "colour", "primary"]));
     }
 
     setStatus(

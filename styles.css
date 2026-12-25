@@ -81,6 +81,11 @@ body {
   text-align: center;
 }
 
+.tick .tick-flip-panel {
+  color: var(--counter-ink, #edebeb);
+  background-color: var(--counter-primary, #333232);
+}
+
 .tick span.tick-label[data-view] {
   display: block;
   margin-block-start: 0.18em;
@@ -166,7 +171,8 @@ html.query-given .setup,
 
 .setup input[type="date"],
 .setup input[type="time"],
-.setup input[type="text"] {
+.setup input[type="text"],
+.setup input[type="color"] {
   inline-size: 100%;
   min-block-size: 2.75rem;
   padding: 0.55rem 0.7rem;
@@ -187,6 +193,11 @@ html.query-given .setup,
   background: color-mix(in oklch, var(--ink) 8%, transparent);
   color: var(--ink);
   overflow-wrap: anywhere;
+}
+
+.setup input[type="color"] {
+  padding: 0.3rem;
+  cursor: pointer;
 }
 
 .setup input:focus-visible,
@@ -345,6 +356,7 @@ body.days-only .tick-group:nth-child(n + 2) {
   .setup input[type="date"],
   .setup input[type="time"],
   .setup input[type="text"],
+  .setup input[type="color"],
   .share-url,
   .copy-button {
     border-color: CanvasText;
