@@ -300,6 +300,46 @@ body.setup-open .tick {
   }
 }
 
+@container widget (inline-size < 32rem) {
+  body:not(.days-only) .tick {
+    font-size: clamp(1.75rem, min(9.2vw, 16dvb), 5.5rem);
+  }
+
+  body:not(.days-only) .tick [data-layout~="horizontal"] {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 0.5em;
+  }
+
+  body:not(.days-only) .tick-group {
+    margin-inline: 0.18em;
+  }
+
+  body:not(.days-only) .tick-group:first-child {
+    flex: 0 0 100%;
+  }
+
+  body:not(.days-only) .tick span.tick-label[data-view] {
+    letter-spacing: 0.1em;
+  }
+
+  body.setup-open:not(.days-only) .tick {
+    font-size: clamp(1.35rem, min(7.2vw, 8dvb), 3.25rem);
+  }
+}
+
+@supports (font-size: 1cqi) {
+  @container widget (inline-size < 32rem) {
+    body:not(.days-only) .tick {
+      font-size: clamp(1.75rem, min(9.2cqi, 16cqb), 5.5rem);
+    }
+
+    body.setup-open:not(.days-only) .tick {
+      font-size: clamp(1.35rem, min(7.2cqi, 8cqb), 3.25rem);
+    }
+  }
+}
+
 @media (max-width: 32rem) {
   .setup-fields,
   .share-row {
