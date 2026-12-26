@@ -5,24 +5,93 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="light dark" />
-  <meta name="description" content="Flip-clock countdown widget. Add ?date=YYYY-MM-DD to start." />
+  <title>Notion Countdown Widget | Free Live Timer</title>
+  <meta name="description"
+    content="Free Notion countdown widget with a live flip clock. Set a date, copy the URL, and embed the timer on any Notion page." />
+  <meta name="robots" content="index,follow" />
   <meta name="theme-color" content="#333232" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Countdown" />
-  <title>Countdown</title>
+  <link rel="canonical" href="https://kenng.github.io/toolkits/countdown.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="GitHub Toolkits" />
+  <meta property="og:title" content="Notion Countdown Widget | Free Live Timer" />
+  <meta property="og:description"
+    content="Free Notion countdown widget with a live flip clock. Set a date, copy the URL, and embed the timer on any Notion page." />
+  <meta property="og:url" content="https://kenng.github.io/toolkits/countdown.html" />
+  <meta property="og:image" content="https://kenng.github.io/toolkits/icons/countdown-512.png" />
+  <meta property="og:image:alt" content="Flip-clock countdown widget for Notion" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Notion Countdown Widget | Free Live Timer" />
+  <meta name="twitter:description"
+    content="Free Notion countdown widget with a live flip clock. Set a date, copy the URL, and embed the timer on any Notion page." />
+  <meta name="twitter:image" content="https://kenng.github.io/toolkits/icons/countdown-512.png" />
   <link rel="icon" href="./icons/countdown-192.png" type="image/png" />
   <link rel="apple-touch-icon" href="./icons/countdown-180.png" />
   <link rel="manifest" href="./countdown.webmanifest" />
   <link rel="stylesheet" href="./vendor/flip/flip.min.css" />
   <link rel="stylesheet" href="./styles.css" />
   <link rel="stylesheet" href="./pwa.css" />
-  <script src="./countdown-title.js?v=2"></script>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebApplication",
+          "name": "Notion Countdown Widget",
+          "url": "https://kenng.github.io/toolkits/countdown.html",
+          "applicationCategory": "UtilitiesApplication",
+          "operatingSystem": "Any",
+          "browserRequirements": "Requires JavaScript",
+          "description": "Free Notion countdown widget with a live flip clock. Set a date, copy the URL, and embed the timer on any Notion page.",
+          "image": "https://kenng.github.io/toolkits/icons/countdown-512.png",
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          }
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "How do I add a countdown to Notion?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Set the date on this page, copy the full URL, then type /embed in Notion, paste the URL, and choose Embed."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Does the Notion countdown update live?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. The flip clock counts down in days, hours, minutes, and seconds while the Notion page is open."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Can I customise the Notion countdown colours and title?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. Add an optional title, pick a date and time, and set the counter background and text colours before you copy the embed URL."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  </script>
+  <script src="./countdown-title.js?v=3"></script>
   <script>
     (function () {
       if (location.search && location.search !== "?") {
         document.documentElement.classList.add("query-given");
+        var robots = document.querySelector('meta[name="robots"]');
+        if (robots) robots.setAttribute("content", "noindex,follow");
       }
       var params = new URLSearchParams(location.search);
       var raw = params.get("color") || params.get("colour") || params.get("primary") || "";
@@ -77,8 +146,14 @@
 
 <body>
   <main class="widget">
+    <header class="seo seo-intro">
+      <p class="eyebrow">Free embed for Notion</p>
+      <h1>Notion countdown widget</h1>
+      <p class="lede">A live flip-clock timer you can embed on any Notion page. Pick a date, copy the URL, and paste it
+        into a Notion embed block.</p>
+    </header>
     <div class="tick-font-probe" aria-hidden="true"></div>
-    <h1 class="widget-title visually-hidden" id="widget-title">Countdown</h1>
+    <p class="widget-title visually-hidden" id="widget-title">Countdown</p>
     <div class="tick" id="timer" data-credits="false" data-value="[0,0,0,0]" role="timer" aria-label="Countdown"
       aria-describedby="duration-text">
       <div data-repeat="true" data-layout="horizontal center" data-transform="preset(d, h, m, s) -> delay"
@@ -93,7 +168,8 @@
     </div>
     <p class="visually-hidden" id="duration-text"></p>
     <form class="setup" id="setup" aria-labelledby="setup-title">
-      <h2 class="setup-title" id="setup-title">Set countdown</h2>
+      <h2 class="setup-title" id="setup-title">Create your Notion countdown</h2>
+      <p class="setup-help">Copy the full URL, type <kbd>/embed</kbd> in Notion, paste the link, and choose Embed.</p>
       <div class="field">
         <label for="setup-title-input">Title <span class="optional">optional</span></label>
         <input id="setup-title-input" name="title" type="text" maxlength="80" autocomplete="off" enterkeyhint="done" />
@@ -123,7 +199,7 @@
         </div>
       </div>
       <div class="share" id="share" hidden>
-        <p class="share-label" id="share-url-label">Full URL</p>
+        <p class="share-label" id="share-url-label">Full URL for Notion</p>
         <div class="share-row">
           <p class="share-url" id="share-url" aria-labelledby="share-url-label"></p>
           <span class="copy">
@@ -134,10 +210,39 @@
       </div>
     </form>
     <p class="status" id="status" role="status" hidden></p>
+    <section class="seo seo-guide" aria-labelledby="notion-guide-title">
+      <h2 id="notion-guide-title">Add this countdown to Notion</h2>
+      <ol>
+        <li>Choose a title, date, and optional time on this page.</li>
+        <li>Copy the full URL.</li>
+        <li>On your Notion page, type <kbd>/embed</kbd>, paste the URL, and select Embed.</li>
+        <li>Resize the embed so the flip clock fits your Notion layout.</li>
+      </ol>
+      <h2>Notion countdown FAQ</h2>
+      <dl class="faq">
+        <div>
+          <dt>How do I add a countdown to Notion?</dt>
+          <dd>Set the date on this page, copy the full URL, then type <kbd>/embed</kbd> in Notion, paste the URL, and
+            choose Embed.</dd>
+        </div>
+        <div>
+          <dt>Does the Notion countdown update live?</dt>
+          <dd>Yes. The flip clock counts down in days, hours, minutes, and seconds while the Notion page is open.</dd>
+        </div>
+        <div>
+          <dt>Can I customise the Notion countdown colours and title?</dt>
+          <dd>Yes. Add an optional title, pick a date and time, and set the counter background and text colours before
+            you copy the embed URL.</dd>
+        </div>
+      </dl>
+    </section>
+    <noscript>
+      <p>Enable JavaScript to run this Notion countdown widget, then embed the copied URL on your Notion page.</p>
+    </noscript>
   </main>
   <script src="./vendor/flip/flip.min.js"></script>
-  <script src="./countdown-title.js?v=2"></script>
-  <script src="./countdown.js?v=2"></script>
+  <script src="./countdown-title.js?v=3"></script>
+  <script src="./countdown.js?v=3"></script>
   <script src="./pwa.js"></script>
 </body>
 

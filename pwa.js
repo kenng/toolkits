@@ -3,7 +3,7 @@
     "countdown.html": {
       name: "Countdown",
       shortName: "Countdown",
-      description: "Flip-clock countdown widget.",
+      description: "Free Notion countdown widget with a live flip clock.",
       theme: "#333232",
       background: "#1c1b1a",
       icon: "countdown",
@@ -87,6 +87,10 @@
   }
 
   function appName() {
+    const params = new URLSearchParams(location.search);
+    const custom = String(params.get("title") || params.get("name") || "").trim();
+    if (custom) return custom;
+    if (!location.search || location.search === "?") return meta.name;
     return document.title.trim() || meta.name;
   }
 

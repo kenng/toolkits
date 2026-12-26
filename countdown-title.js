@@ -26,6 +26,8 @@
     return `${pad2(Number(duration.hours) || 0)}H${pad2(Number(duration.minutes) || 0)}M`;
   }
 
+  const DEFAULT_PAGE_TITLE = "Notion Countdown Widget | Free Live Timer";
+
   function formatPageTitle(remaining, title) {
     const label = String(remaining || "").trim();
     const name = String(title || "").trim();
@@ -150,12 +152,13 @@
   function pageTitleFromSearch(search, now = new Date()) {
     const params = new URLSearchParams(String(search || "").replace(/^\?/, ""));
     const title = queryValue(params, ["title", "name"]);
-    if (!queryIsGiven(search)) return title || "Countdown";
+    if (!queryIsGiven(search)) return title || DEFAULT_PAGE_TITLE;
     const duration = bootDurationFromSearch(search, now);
     return formatPageTitle(remainingDurationLabel(duration), title);
   }
 
   root.CountdownTitle = {
+    DEFAULT_PAGE_TITLE,
     queryIsGiven,
     remainingDurationLabel,
     formatPageTitle,

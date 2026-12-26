@@ -2,7 +2,7 @@
   "id": "./countdown.html",
   "name": "Countdown",
   "short_name": "Countdown",
-  "description": "Flip-clock countdown widget.",
+  "description": "Free Notion countdown widget with a live flip clock.",
   "lang": "en",
   "start_url": "./countdown.html",
   "scope": "./",

@@ -56,6 +56,108 @@ body {
   padding: clamp(0.75rem, 3vmin, 2rem);
 }
 
+html:not(.query-given) body {
+  align-items: start;
+  overflow: auto;
+}
+
+html:not(.query-given) .widget {
+  align-content: start;
+  block-size: auto;
+  min-block-size: 100dvb;
+  overflow: visible;
+  padding-block: clamp(1.25rem, 4vmin, 2.5rem);
+}
+
+.seo {
+  inline-size: min(100%, 36rem);
+  color: var(--ink);
+  text-align: start;
+}
+
+.seo-intro {
+  display: grid;
+  gap: 0.45rem;
+  text-align: center;
+}
+
+.seo .eyebrow {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.seo h1,
+.seo h2 {
+  margin: 0;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.seo h1 {
+  font-size: clamp(1.55rem, 4.4vw, 2.15rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.seo h2 {
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+
+.seo .lede,
+.seo li,
+.seo dd,
+.seo noscript p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.seo-guide {
+  display: grid;
+  gap: 0.75rem;
+  padding-block-start: 0.4rem;
+}
+
+.seo-guide ol {
+  margin: 0;
+  padding-inline-start: 1.2rem;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.faq {
+  display: grid;
+  gap: 0.85rem;
+  margin: 0;
+}
+
+.faq dt {
+  font-weight: 650;
+}
+
+.faq dd {
+  margin: 0.25rem 0 0;
+}
+
+.seo kbd,
+.setup-help kbd {
+  padding: 0.05rem 0.35rem;
+  border: 1px solid color-mix(in oklch, var(--muted) 70%, var(--ink));
+  border-radius: 0.35rem;
+  font: inherit;
+  font-size: 0.92em;
+}
+
+html.query-given .seo,
+html.query-given noscript {
+  display: none;
+}
+
 .widget-title {
   margin: 0;
   max-inline-size: min(100%, 28rem);
@@ -305,7 +407,8 @@ body:not(.setup-open) .widget-title {
   color: var(--muted);
 }
 
-body.setup-open {
+body.setup-open,
+html:not(.query-given) body {
   background: light-dark(oklch(97% 0.012 90), oklch(16% 0.02 255));
 }
 

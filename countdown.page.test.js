@@ -53,6 +53,20 @@ afterAll(() => {
   server?.kill();
 });
 
+describe("countdown seo", () => {
+  test("exposes Notion-focused metadata for the landing page", async () => {
+    const html = await Bun.file(new URL("./countdown.html", import.meta.url)).text();
+    expect(html).toContain("<title>Notion Countdown Widget | Free Live Timer</title>");
+    expect(html).toContain('name="description"');
+    expect(html).toContain("Notion countdown widget");
+    expect(html).toContain('rel="canonical"');
+    expect(html).toContain("https://kenng.github.io/toolkits/countdown.html");
+    expect(html).toContain("application/ld+json");
+    expect(html).toContain("/embed");
+    expect(html.toLowerCase()).toContain("notion");
+  });
+});
+
 describe("countdown page title", () => {
   test.skipIf(!existsSync(chromePath))(
     "shows remaining days for the reported query",
@@ -76,9 +90,9 @@ describe("countdown page title", () => {
   );
 
   test.skipIf(!existsSync(chromePath))(
-    "keeps Countdown when no query is set",
+    "uses the Notion countdown title when no query is set",
     async () => {
-      expect(await dumpedTitle("/countdown.html")).toBe("Countdown");
+      expect(await dumpedTitle("/countdown.html")).toBe("Notion Countdown Widget | Free Live Timer");
     },
   );
 });

@@ -9,7 +9,9 @@ const TYPES: Record<string, string> = {
   ".json": "application/json; charset=utf-8",
   ".png": "image/png",
   ".svg": "image/svg+xml",
+  ".txt": "text/plain; charset=utf-8",
   ".webmanifest": "application/manifest+json; charset=utf-8",
+  ".xml": "application/xml; charset=utf-8",
 };
 
 const PAGE_META: Record<
@@ -19,7 +21,7 @@ const PAGE_META: Record<
   "countdown.html": {
     name: "Countdown",
     shortName: "Countdown",
-    description: "Flip-clock countdown widget.",
+    description: "Free Notion countdown widget with a live flip clock.",
     theme: "#333232",
     background: "#1c1b1a",
     icon: "countdown",
@@ -110,7 +112,8 @@ async function listPages() {
   for await (const file of new Bun.Glob("*.html").scan({ cwd: root })) {
     if (file === "index.html") continue;
     const html = await Bun.file(resolve(root, file)).text();
-    const title = html.match(/<title[^>]*>([^<]*)<\/title>/i)?.[1]?.trim() || file;
+    const heading = html.match(/<h1[^>]*>([^<]*)<\/h1>/i)?.[1]?.trim();
+    const title = heading || html.match(/<title[^>]*>([^<]*)<\/title>/i)?.[1]?.trim() || file;
     pages.push({ file, href: `./${file}`, title });
   }
 

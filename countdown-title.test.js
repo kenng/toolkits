@@ -43,6 +43,6 @@ describe("pageTitleFromSearch", () => {
   });
 
   test("leaves the default title when no query is set", () => {
-    expect(titleApi.pageTitleFromSearch("", now)).toBe("Countdown");
+    expect(titleApi.pageTitleFromSearch("", now)).toBe("Notion Countdown Widget | Free Live Timer");
   });
 });

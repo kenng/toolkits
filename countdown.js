@@ -262,8 +262,17 @@ function remainingDurationLabel(duration) {
   return `${String(duration.hours).padStart(2, "0")}H${String(duration.minutes).padStart(2, "0")}M`;
 }
 
+function defaultPageTitle() {
+  return window.CountdownTitle?.DEFAULT_PAGE_TITLE || "Notion Countdown Widget | Free Live Timer";
+}
+
 function syncDocumentTitle() {
-  const remaining = queryIsGiven() ? remainingDurationLabel(state.duration) : "";
+  if (!queryIsGiven()) {
+    document.title = state.title || defaultPageTitle();
+    return;
+  }
+
+  const remaining = remainingDurationLabel(state.duration);
   if (window.CountdownTitle) {
     document.title = CountdownTitle.formatPageTitle(remaining, state.title);
     return;
